@@ -510,5 +510,58 @@
             box.scrollTop = box.scrollHeight;
         }
     </script>
+    <!-- Floating WhatsApp / Legal Assistant Button -->
+<button class="chat-fab" onclick="document.getElementById('chat-popup').classList.toggle('open')" style="position: fixed; bottom: 20px; left: 20px; background: #1E293B; color: #FFFFFF; border: none; padding: 12px 18px; border-radius: 999px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 500;">
+    WhatsApp / Legal Assistant
+</button>
+
+<div id="chat-popup" class="chat-popup" style="display: none; position: fixed; bottom: 70px; left: 20px; width: 320px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 500; overflow: hidden;">
+    <div style="background: #0F172A; color: white; padding: 12px 16px; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between;">
+        <span>NyayaChallan WhatsApp Assistant</span>
+        <span style="cursor: pointer;" onclick="document.getElementById('chat-popup').classList.remove('open')">&times;</span>
+    </div>
+    <div id="chat-messages" style="height: 220px; overflow-y: auto; padding: 12px; font-size: 13px; background: #F8FAFC;">
+        <div style="margin-bottom: 8px; color: #334155;">नमस्ते! चालान, फ़ीस या लोक अदालत के बारे में पूछें।</div>
+    </div>
+    <form onsubmit="sendChatMsg(event)" style="display: flex; border-top: 1px solid #CBD5E1;">
+        <input type="text" id="chat-msg-input" required placeholder="यहाँ टाइप करें..." style="border: none; border-radius: 0; padding: 10px; flex: 1; font-size: 13px;">
+        <button type="submit" style="background: #EA580C; color: white; border: none; padding: 0 16px; font-weight: bold; cursor: pointer;">भेजें</button>
+    </form>
+</div>
+
+<script>
+    // Chat popup toggle handling
+    document.addEventListener('click', function(event) {
+        const popup = document.getElementById('chat-popup');
+        const fab = document.querySelector('.chat-fab');
+        if (popup && fab && popup.classList.contains('open') && !popup.contains(event.target) && !fab.contains(event.target)) {
+            popup.classList.remove('open');
+        }
+    });
+
+    async function sendChatMsg(e) {
+        e.preventDefault();
+        const inp = document.getElementById('chat-msg-input');
+        const box = document.getElementById('chat-messages');
+        const msg = inp.value.trim();
+        if (!msg) return;
+        
+        box.innerHTML += `<div style="margin-bottom:8px; text-align:right; font-weight:bold; color:#0F172A;">${msg}</div>`;
+        inp.value = '';
+        
+        try {
+            const res = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg, lang: 'hi' })
+            });
+            const d = await res.json();
+            box.innerHTML += `<div style="margin-bottom:8px; color:#0F172A; background:#E2E8F0; padding:8px; border-radius:6px;">${d.reply}</div>`;
+        } catch (err) {
+            box.innerHTML += `<div style="margin-bottom:8px; color:#991B1B;">कनेक्शन में समस्या आई।</div>`;
+        }
+        box.scrollTop = box.scrollHeight;
+    }
+</script>
 </body>
 </html>
