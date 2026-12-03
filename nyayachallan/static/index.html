@@ -4,51 +4,40 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>NyayaChallan — Traffic e-Challan settlement and Lok Adalat assistance</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F172A'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='18' fill='%23EA580C'%3EN%3C/text%3E%3C/svg%3E">
     <style>
         body { font-family: Arial, sans-serif; color: #0F172A; margin: 0; padding: 0; background: #FFFFFF; }
         .top-disclaimer { background: #0F172A; color: #F8FAFC; font-size: 12px; padding: 8px 24px; }
-        .container { max-width: 1120px; margin: 0 auto; padding: 24px; transition: filter 0.2s ease; }
-        .container.blurred { filter: blur(6px); pointer-events: none; user-select: none; }
+        .container { max-width: 1120px; margin: 0 auto; padding: 24px 24px 90px 24px; transition: filter 0.2s ease; }
+        .container.blurred { filter: blur(8px); pointer-events: none; user-select: none; }
         header { padding-bottom: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
         h1 { margin: 0; font-size: 26px; color: #0F172A; }
         .subtitle { font-size: 14px; color: #475569; margin-top: 4px; }
-        .nav-tabs { display: flex; gap: 24px; border-bottom: 2px solid #E2E8F0; margin-bottom: 24px; overflow-x: auto; }
+        .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px 24px; border-bottom: 2px solid #E2E8F0; margin-bottom: 24px; }
         .nav-tab { padding: 10px 0; font-size: 14px; font-weight: 600; color: #475569; text-decoration: none; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
         .nav-tab.active { color: #EA580C; border-bottom-color: #EA580C; }
         .tab-panel { display: none; }
         .tab-panel.active { display: block; }
-        .card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 24px; margin-bottom: 24px; position: relative; }
+        .card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 24px; margin-bottom: 20px; }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         @media (max-width: 768px) { .form-grid, .two-col { grid-template-columns: 1fr !important; } }
         .form-group { margin-bottom: 14px; }
         label { display: block; font-size: 12px; font-weight: bold; color: #0F172A; margin-bottom: 6px; }
         input, select { width: 100%; padding: 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 14px; box-sizing: border-box; background: #FFFFFF; color: #0F172A; }
-        input:disabled, input[readonly] { background: #F1F5F9; cursor: not-allowed; color: #94A3B8; }
+        input:disabled { background: #F1F5F9; color: #64748B; cursor: not-allowed; }
         button.btn-primary { background: #EA580C; color: white; border: none; padding: 11px 20px; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 14px; }
         button.btn-primary:hover { background: #C2410C; }
         button.btn-secondary { background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; padding: 8px 14px; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 13px; }
         .fee-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 20px; }
+        .upi-box { background: #FFF7ED; border: 1px solid #FDBA74; border-radius: 6px; padding: 12px; margin-top: 16px; font-size: 13px; }
         .alert { padding: 12px 16px; border-radius: 6px; font-size: 14px; margin-bottom: 16px; display: none; }
         .alert.success { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; display: block; }
         .alert.error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; display: block; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; background: #E2E8F0; color: #0F172A; }
+        .badge.done { background: #DCFCE7; color: #166534; }
+        .badge.current { background: #FFEDD5; color: #9A3412; }
         table { width: 100%; font-size: 13px; border-collapse: collapse; }
         th, td { border-bottom: 1px solid #E2E8F0; padding: 8px 4px; text-align: left; }
-
-        /* Login Guard Banner */
-        .login-banner {
-            background: #FFF7ED;
-            border: 1px solid #FDBA74;
-            color: #9A3412;
-            padding: 14px 18px;
-            border-radius: 8px;
-            margin-bottom: 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-            font-size: 14px;
-        }
 
         /* Background Blur Modal Overlay */
         .modal-overlay {
@@ -70,21 +59,24 @@
             border-radius: 10px;
             padding: 28px;
             width: 100%;
-            max-width: 400px;
+            max-width: 420px;
+            max-height: 90vh;
+            overflow-y: auto;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
             position: relative;
         }
-        /* Floating Chat & WhatsApp Buttons */
-        .chat-fab { position: fixed; bottom: 20px; left: 20px; background: #1E293B; color: #FFFFFF; border: none; padding: 12px 18px; border-radius: 999px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 500; }
-        .whatsapp-fab { position: fixed; bottom: 20px; right: 20px; background: #15803D; color: #FFFFFF; border: none; padding: 12px 18px; border-radius: 999px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
-        .whatsapp-fab:hover { background: #166534; }
-        .chat-popup { display: none; position: fixed; bottom: 70px; left: 20px; width: 320px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 500; overflow: hidden; }
+
+        /* Single Floating Chatbot (Bottom-Right) */
+        .chat-fab { position: fixed; bottom: 20px; right: 20px; background: #1E293B; color: #FFFFFF; border: none; padding: 12px 18px; border-radius: 999px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.18); z-index: 500; }
+        .chat-fab:hover { background: #0F172A; }
+        .chat-popup { display: none; position: fixed; bottom: 72px; right: 20px; width: 340px; max-width: calc(100vw - 40px); background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.18); z-index: 500; overflow: hidden; }
         .chat-popup.open { display: block; }
+        .chat-disclaimer { background: #F1F5F9; color: #475569; font-size: 11px; padding: 6px 12px; border-bottom: 1px solid #E2E8F0; }
     </style>
 </head>
 <body>
 
-    <div class="top-disclaimer">
+    <div class="top-disclaimer" data-i18n="disclaimer">
         Private legal assistance service. This is not a government, Traffic Police or court website.
     </div>
 
@@ -93,97 +85,102 @@
         <header>
             <div>
                 <h1>NyayaChallan</h1>
-                <div class="subtitle">Traffic e-Challan settlement and Lok Adalat assistance</div>
+                <div class="subtitle" data-i18n="subtitle">Traffic e-Challan settlement and Lok Adalat assistance</div>
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
-                <select id="lang-select" style="width: auto; padding: 7px 12px;">
+                <label for="lang-select" style="position: absolute; left: -9999px;">Language</label>
+                <select id="lang-select" style="width: auto; padding: 7px 12px;" onchange="applyLang(this.value)">
                     <option value="en">English</option>
-                    <option value="hi">Hindi</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
                 </select>
                 <div id="logged-out-controls">
-                    <button onclick="openAuthModal()" class="btn-secondary">Login / Sign Up</button>
+                    <button type="button" onclick="openAuthModal(false)" class="btn-secondary" data-i18n="login_signup">Login / Sign Up</button>
                 </div>
                 <div id="logged-in-controls" style="display: none; align-items: center; gap: 8px; font-size: 13px;">
+                    <span class="badge current" id="header-user-role"></span>
                     <strong id="header-user-name"></strong>
-                    <button onclick="logoutUser()" class="btn-secondary" style="padding: 6px 10px;">Logout</button>
+                    <button type="button" onclick="logoutUser()" class="btn-secondary" style="padding: 6px 10px;" data-i18n="logout">Logout</button>
                 </div>
             </div>
         </header>
 
-        <div class="nav-tabs">
-            <a class="nav-tab active" onclick="switchTab('apply', this)">Apply for Settlement</a>
-            <a class="nav-tab" onclick="switchTab('track', this)">Track Status</a>
-            <a class="nav-tab" onclick="switchTab('dashboard', this)">My Dashboard</a>
-            <a class="nav-tab" onclick="switchTab('lawyer', this)">Advocate / Lawyer Portal</a>
-            <a class="nav-tab" onclick="switchTab('admin', this)">Admin Dashboard</a>
-        </div>
+        <nav class="nav-tabs">
+            <a class="nav-tab active" onclick="switchTab('apply', this)" data-i18n="tab_apply">Apply for Settlement</a>
+            <a class="nav-tab" onclick="switchTab('track', this)" data-i18n="tab_track">Track Status</a>
+            <a class="nav-tab" onclick="switchTab('dashboard', this)" data-i18n="tab_dashboard">My Dashboard</a>
+            <a class="nav-tab" onclick="switchTab('lawyer', this)" data-i18n="tab_lawyer">Advocate / Lawyer Portal</a>
+            <a class="nav-tab" onclick="switchTab('admin', this)" data-i18n="tab_admin">Admin Dashboard</a>
+        </nav>
 
         <!-- TAB 1: APPLY FOR SETTLEMENT -->
         <section id="tab-apply" class="tab-panel active">
-            <h2 style="margin-top: 0;">Apply for challan settlement</h2>
-            <p style="color: #475569; font-size: 14px; margin-bottom: 18px;">Send us your pending e-Challan. We check the document and, where the offence can be compounded, assign an advocate to take it up before the court or Lok Adalat.</p>
-
-            <!-- Warning Banner when Logged Out -->
-            <div id="login-required-banner" class="login-banner">
-                <span><strong>Login Required:</strong> Please sign in or create an account before typing details or submitting a challan.</span>
-                <button onclick="openAuthModal()" class="btn-primary" style="padding: 8px 16px; font-size: 13px;">Login / Sign Up</button>
-            </div>
+            <h2 style="margin-top: 0;" data-i18n="apply_heading">Apply for challan settlement</h2>
+            <p style="color: #475569; font-size: 14px; margin-bottom: 24px;" data-i18n="apply_intro">Send us your pending e-Challan. We check the document and, where the offence can be compounded, assign an advocate to take it up before the court or Lok Adalat.</p>
 
             <div id="apply-alert" class="alert"></div>
 
             <div class="two-col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
-                <div class="card" onclick="guardInteraction(event)">
-                    <h3 style="margin-top: 0; font-size: 16px; margin-bottom: 16px;">1. Applicant and challan details</h3>
+                <div class="card">
+                    <h3 style="margin-top: 0; font-size: 16px; margin-bottom: 16px;" data-i18n="apply_step1">1. Applicant and challan details</h3>
                     <form id="submit-form">
                         <div class="form-grid">
                             <div class="form-group">
-                                <label>Full name</label>
-                                <input type="text" id="f-name" class="auth-locked-input" required placeholder="Login first to type...">
+                                <label for="f-name" data-i18n="lbl_name">Full name</label>
+                                <input type="text" id="f-name" required autocomplete="name" placeholder="Full name">
                             </div>
                             <div class="form-group">
-                                <label>Mobile number</label>
-                                <input type="tel" id="f-phone" class="auth-locked-input" required placeholder="Login first to type...">
+                                <label for="f-phone" data-i18n="lbl_phone">Mobile number</label>
+                                <input type="tel" id="f-phone" required autocomplete="tel" placeholder="98XXXXXXXX">
                             </div>
                             <div class="form-group">
-                                <label>Vehicle number</label>
-                                <input type="text" id="f-vehicle" class="auth-locked-input" required placeholder="DL01AB1234" style="text-transform: uppercase;">
+                                <label for="f-vehicle" data-i18n="lbl_vehicle">Vehicle number</label>
+                                <input type="text" id="f-vehicle" required autocomplete="off" placeholder="DL01AB1234" style="text-transform: uppercase;">
                             </div>
                             <div class="form-group">
-                                <label>Challan number</label>
-                                <input type="text" id="f-challan" class="auth-locked-input" required placeholder="AS PRINTED ON THE E-CHALLAN" style="text-transform: uppercase;">
+                                <label for="f-challan" data-i18n="lbl_challan">Challan number</label>
+                                <input type="text" id="f-challan" required autocomplete="off" placeholder="AS PRINTED ON THE E-CHALLAN" style="text-transform: uppercase;">
                             </div>
                             <div class="form-group">
-                                <label>Challan amount (₹)</label>
-                                <input type="number" id="f-amount" class="auth-locked-input" required min="1" max="200000" placeholder="1000" oninput="updateFeeCalc()">
+                                <label for="f-amount" data-i18n="lbl_amount">Challan amount (₹)</label>
+                                <input type="number" id="f-amount" required min="1" max="200000" placeholder="1000" oninput="updateFeeCalc()">
                             </div>
                             <div class="form-group">
-                                <label>Challan copy or screenshot</label>
-                                <input type="file" id="f-file" class="auth-locked-input" required accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="autoOCR()">
+                                <label for="f-file" data-i18n="lbl_file">Challan copy or screenshot</label>
+                                <input type="file" id="f-file" required accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="autoOCR()">
                                 <small id="ocr-msg" style="color: #475569; font-size: 11px;"></small>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>12-Digit UPI UTR Number (Service Fee Payment Reference)</label>
-                            <input type="text" id="f-utr" class="auth-locked-input" required maxlength="12" placeholder="12-digit UPI UTR number">
+                            <label for="f-utr" data-i18n="lbl_utr">12-Digit UPI UTR Number (Service Fee Payment Reference)</label>
+                            <input type="text" id="f-utr" required maxlength="12" autocomplete="off" placeholder="12-digit UPI UTR number">
                         </div>
-                        <button type="submit" id="f-submit-btn" class="btn-primary">Submit Application</button>
+                        <button type="submit" class="btn-primary" data-i18n="btn_submit">Submit Application</button>
                     </form>
                 </div>
 
                 <div class="fee-box">
-                    <h3 style="margin-top: 0; font-size: 16px; margin-bottom: 16px;">Fee calculator</h3>
+                    <h3 style="margin-top: 0; font-size: 16px; margin-bottom: 16px;" data-i18n="fee_calc">Fee calculator</h3>
                     <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px;">
-                        <span>Challan amount</span>
+                        <span data-i18n="calc_challan">Challan amount</span>
                         <span id="calc-challan">₹0</span>
                     </div>
                     <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-bottom: 16px; border-bottom: 1px solid #CBD5E1; padding-bottom: 12px;">
-                        <span>Our service fee</span>
+                        <span data-i18n="calc_fee">Our service fee</span>
                         <span id="calc-fee">₹0</span>
                     </div>
-                    <p style="font-size: 12px; color: #64748B; margin-bottom: 20px;">You pay only the service fee now. The fine or compounding amount fixed by the authority is separate.</p>
-                    
-                    <table>
-                        <tr><th>Challan amount</th><th style="text-align: right;">Service fee</th></tr>
+                    <p style="font-size: 12px; color: #64748B; margin-bottom: 14px;" data-i18n="fee_note">You pay only the service fee now. The fine or compounding amount fixed by the authority is separate.</p>
+
+                    <div class="upi-box">
+                        <div style="font-weight: bold; margin-bottom: 6px;" data-i18n="upi_heading">Pay Service Fee via UPI</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                            <code id="upi-id-text" style="font-size: 13px; font-weight: bold; color: #9A3412;">nyayachallan@upi</code>
+                            <button type="button" onclick="copyUpiId()" class="btn-secondary" style="padding: 4px 8px; font-size: 11px;" id="copy-upi-btn" data-i18n="btn_copy">Copy</button>
+                        </div>
+                        <div style="font-size: 12px; color: #475569;" data-i18n="upi_steps">1. Pay the service fee shown above via any UPI app.<br>2. Enter the 12-digit UTR number in the form.</div>
+                    </div>
+
+                    <table style="margin-top: 16px;">
+                        <tr><th data-i18n="tbl_challan">Challan amount</th><th style="text-align: right;" data-i18n="tbl_fee">Service fee</th></tr>
                         <tr><td>Up to ₹1,000</td><td style="text-align: right;">₹299</td></tr>
                         <tr><td>₹1,001 to ₹2,500</td><td style="text-align: right;">₹499</td></tr>
                         <tr><td>₹2,501 to ₹5,000</td><td style="text-align: right;">₹799</td></tr>
@@ -197,64 +194,52 @@
         <!-- TAB 2: TRACK STATUS -->
         <section id="tab-track" class="tab-panel">
             <div class="card">
-                <h2 style="margin-top: 0; font-size: 20px;">Track Case Status</h2>
-                <p style="color: #475569; font-size: 14px;">Enter your tracking code (for example CHL-1001) to view live progress.</p>
-                <div style="display: flex; gap: 10px; max-width: 480px; margin-bottom: 16px;">
+                <h2 style="margin-top: 0; font-size: 20px;" data-i18n="track_heading">Track Case Status</h2>
+                <p style="color: #475569; font-size: 14px;" data-i18n="track_intro">Enter your tracking code (for example CHL-1001) to view live progress.</p>
+                <form onsubmit="event.preventDefault(); fetchTrack();" style="display: flex; gap: 10px; max-width: 480px; margin-bottom: 16px;">
+                    <label for="track-code-input" style="position: absolute; left: -9999px;">Tracking Code</label>
                     <input type="text" id="track-code-input" placeholder="CHL-1001" style="text-transform: uppercase;">
-                    <button onclick="fetchTrack()" class="btn-primary">Track</button>
-                </div>
+                    <button type="submit" class="btn-primary" data-i18n="btn_track">Track</button>
+                </form>
                 <div id="track-alert" class="alert"></div>
                 <div id="track-output" style="display: none; border-top: 1px solid #E2E8F0; padding-top: 16px;"></div>
             </div>
         </section>
 
-        <!-- TAB 3: MY DASHBOARD -->
+        <!-- TAB 3: MY DASHBOARD (Citizen Only) -->
         <section id="tab-dashboard" class="tab-panel">
             <div class="card">
-                <h2 style="margin-top: 0; font-size: 20px;">My Citizen Dashboard</h2>
-                <p style="color: #475569; font-size: 14px;">Log in with your registered mobile number and 4-digit PIN to view all your submitted challans.</p>
-                <div class="form-grid" style="max-width: 500px;">
-                    <div class="form-group">
-                        <label>Mobile Number</label>
-                        <input type="tel" id="dash-phone" placeholder="98XXXXXXXX">
-                    </div>
-                    <div class="form-group">
-                        <label>4-Digit PIN</label>
-                        <input type="password" id="dash-pin" placeholder="••••">
-                    </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                    <h2 style="margin: 0; font-size: 20px;" data-i18n="dash_heading">My Citizen Dashboard</h2>
+                    <button type="button" onclick="loadCitizenDash()" class="btn-primary" data-i18n="btn_refresh">Refresh Cases</button>
                 </div>
-                <button onclick="loadCitizenDash()" class="btn-primary">Load My Cases</button>
-                <div id="dash-output" style="margin-top: 20px;"></div>
+                <p style="color: #475569; font-size: 14px;" data-i18n="dash_intro">View all challans submitted under your Citizen account.</p>
+                <div id="dash-output" style="margin-top: 16px;"></div>
             </div>
         </section>
 
-        <!-- TAB 4: ADVOCATE / LAWYER PORTAL -->
+        <!-- TAB 4: ADVOCATE / LAWYER PORTAL (Verified Advocate Only) -->
         <section id="tab-lawyer" class="tab-panel">
             <div class="card">
-                <h2 style="margin-top: 0; font-size: 20px;">Advocate / Lawyer Portal</h2>
-                <div class="form-grid" style="max-width: 500px;">
-                    <div class="form-group">
-                        <label>Advocate ID</label>
-                        <input type="text" id="law-id" placeholder="DEMO-ADV-01">
-                    </div>
-                    <div class="form-group">
-                        <label>Advocate PIN</label>
-                        <input type="password" id="law-pin" placeholder="2468">
-                    </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;">
+                    <h2 style="margin: 0; font-size: 20px;" data-i18n="lawyer_heading">Advocate / Lawyer Portal</h2>
+                    <button type="button" onclick="loadLawyerCases()" class="btn-primary" data-i18n="btn_view_assigned">View Assigned Cases</button>
                 </div>
-                <button onclick="loadLawyerCases()" class="btn-primary">View Assigned Cases</button>
-                <div id="lawyer-output" style="margin-top: 20px;"></div>
+                <p style="color: #475569; font-size: 14px;" data-i18n="lawyer_intro">Only admin-approved advocates can view and update their assigned cases here.</p>
+                <div id="lawyer-output" style="margin-top: 16px;"></div>
             </div>
         </section>
 
         <!-- TAB 5: ADMIN DASHBOARD -->
         <section id="tab-admin" class="tab-panel">
             <div class="card">
-                <h2 style="margin-top: 0; font-size: 20px;">Admin Dashboard</h2>
-                <div style="display: flex; gap: 10px; max-width: 360px; margin-bottom: 16px;">
-                    <input type="password" id="admin-pin-input" placeholder="Admin PIN (1234)">
-                    <button onclick="loadAdminCases()" class="btn-primary">Open</button>
-                </div>
+                <h2 style="margin-top: 0; font-size: 20px;" data-i18n="admin_heading">Admin Dashboard</h2>
+                <form onsubmit="event.preventDefault(); adminSignIn();" style="display: flex; gap: 10px; max-width: 360px; margin-bottom: 16px;">
+                    <label for="admin-pin-input" style="position: absolute; left: -9999px;">Admin PIN</label>
+                    <input type="password" id="admin-pin-input" required autocomplete="current-password" placeholder="Admin PIN (1234)">
+                    <button type="submit" class="btn-primary" data-i18n="btn_open">Open</button>
+                </form>
+                <div id="admin-advocates-output" style="margin-bottom: 24px;"></div>
                 <div id="admin-output"></div>
             </div>
         </section>
@@ -263,35 +248,39 @@
     <!-- BACKGROUND BLUR MODAL FOR LOGIN / SIGNUP -->
     <div id="auth-modal" class="modal-overlay" onclick="if(event.target===this) closeAuthModal()">
         <div class="modal-box">
-            <button onclick="closeAuthModal()" style="position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: #64748B;">&times;</button>
+            <button type="button" onclick="closeAuthModal()" aria-label="Close modal" style="position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: #64748B;">&times;</button>
             <h3 id="auth-modal-title" style="margin: 0 0 6px 0; font-size: 20px; color: #0F172A;">Sign In</h3>
-            <p id="auth-modal-sub" style="margin: 0 0 18px 0; font-size: 13px; color: #64748B;">Login required before typing or applying</p>
+            <p id="auth-modal-sub" style="margin: 0 0 18px 0; font-size: 13px; color: #64748B;">Access your NyayaChallan portal</p>
 
             <div id="modal-alert" class="alert"></div>
 
             <form id="modal-auth-form">
-                <div id="m-name-wrap" class="form-group" style="display: none;">
-                    <label>Full Name</label>
-                    <input type="text" id="m-name" placeholder="Rishabh Choudhary">
-                </div>
-                <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="m-email" required placeholder="name@example.com">
-                </div>
-                <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" id="m-pass" required placeholder="••••••••">
-                </div>
                 <div id="m-role-wrap" class="form-group" style="display: none;">
-                    <label>Role</label>
-                    <select id="m-role" onchange="document.getElementById('m-bar-wrap').style.display = this.value==='advocate'?'block':'none'">
-                        <option value="user">Citizen</option>
+                    <label for="m-role" data-i18n="lbl_role">Role</label>
+                    <select id="m-role" onchange="updateSignupRoleFields()">
+                        <option value="citizen">Citizen</option>
                         <option value="advocate">Advocate</option>
                     </select>
                 </div>
+                <div id="m-name-wrap" class="form-group" style="display: none;">
+                    <label for="m-name" data-i18n="lbl_name">Full name</label>
+                    <input type="text" id="m-name" autocomplete="name" placeholder="Full name">
+                </div>
+                <div id="m-mobile-wrap" class="form-group" style="display: none;">
+                    <label for="m-mobile" data-i18n="lbl_phone">Mobile number</label>
+                    <input type="tel" id="m-mobile" autocomplete="tel" placeholder="98XXXXXXXX">
+                </div>
                 <div id="m-bar-wrap" class="form-group" style="display: none;">
-                    <label>Bar Council ID (Optional)</label>
-                    <input type="text" id="m-bar" placeholder="UP/1234/2024">
+                    <label for="m-bar" data-i18n="lbl_bar">Bar Council ID (Required for Advocate)</label>
+                    <input type="text" id="m-bar" autocomplete="off" placeholder="UP/1234/2024">
+                </div>
+                <div class="form-group">
+                    <label for="m-email" data-i18n="lbl_email">Email Address</label>
+                    <input type="email" id="m-email" required autocomplete="email" placeholder="name@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="m-pass" data-i18n="lbl_password">Password</label>
+                    <input type="password" id="m-pass" required autocomplete="current-password" placeholder="••••••••">
                 </div>
                 <button type="submit" id="m-submit-btn" class="btn-primary" style="width: 100%; margin-top: 6px;">Sign In</button>
             </form>
@@ -303,94 +292,249 @@
         </div>
     </div>
 
-    <!-- Floating Legal Assistant & WhatsApp Buttons -->
-    <button class="chat-fab" onclick="document.getElementById('chat-popup').classList.toggle('open')">Ask a question</button>
-    <a class="whatsapp-fab" href="https://wa.me/919999999999?text=Hello%20NyayaChallan%2C%20I%20need%20help%20with%20my%20traffic%20challan." target="_blank" rel="noopener">
-        Chat with Legal Expert
-    </a>
+    <!-- SINGLE FLOATING CHATBOT (BOTTOM-RIGHT) -->
+    <button type="button" class="chat-fab" onclick="toggleChatPopup()" data-i18n="chat_fab">Legal Assistant</button>
 
     <div id="chat-popup" class="chat-popup">
-        <div style="background: #0F172A; color: white; padding: 12px 16px; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between;">
-            <span>NyayaChallan WhatsApp Assistant</span>
-            <span style="cursor: pointer;" onclick="document.getElementById('chat-popup').classList.remove('open')">&times;</span>
+        <div style="background: #0F172A; color: white; padding: 12px 16px; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <span data-i18n="chat_title">NyayaChallan Assistant</span>
+            <span style="cursor: pointer; font-size: 18px;" onclick="document.getElementById('chat-popup').classList.remove('open')">&times;</span>
+        </div>
+        <div class="chat-disclaimer" data-i18n="chat_disclaimer">
+            Private legal assistance service, not a government or court website.
         </div>
         <div id="chat-messages" style="height: 220px; overflow-y: auto; padding: 12px; font-size: 13px; background: #F8FAFC;">
-            <div style="margin-bottom: 8px; color: #334155;">Hello! Ask about fees, Lok Adalat, or court appearance.</div>
+            <div style="margin-bottom: 8px; color: #334155;" data-i18n="chat_welcome">Hello! Ask about fees, Lok Adalat, court appearance, or tracking code.</div>
         </div>
-        <form onsubmit="sendChatMsg(event)" style="display: flex; border-top: 1px solid #CBD5E1;" onclick="guardInteraction(event)">
-            <input type="text" id="chat-msg-input" class="auth-locked-input" required placeholder="Login first to type..." style="border: none; border-radius: 0;">
-            <button type="submit" class="btn-primary" style="border-radius: 0;">Send</button>
+        <form id="chat-form" onsubmit="sendChatMsg(event)" onclick="if(!isLoggedIn()) openAuthModal(true)" style="display: flex; border-top: 1px solid #CBD5E1; cursor: pointer;">
+            <label for="chat-msg-input" style="position: absolute; left: -9999px;">Question</label>
+            <input type="text" id="chat-msg-input" required autocomplete="off" disabled placeholder="Chat karne ke liye pehle login karein" style="border: none; border-radius: 0; pointer-events: none;">
+            <button type="submit" id="chat-send-btn" class="btn-primary" style="border-radius: 0;" data-i18n="btn_send">Send</button>
         </form>
     </div>
 
     <script>
+        const I18N = {
+            en: {
+                disclaimer: 'Private legal assistance service. This is not a government, Traffic Police or court website.',
+                subtitle: 'Traffic e-Challan settlement and Lok Adalat assistance',
+                login_signup: 'Login / Sign Up',
+                logout: 'Logout',
+                tab_apply: 'Apply for Settlement',
+                tab_track: 'Track Status',
+                tab_dashboard: 'My Dashboard',
+                tab_lawyer: 'Advocate / Lawyer Portal',
+                tab_admin: 'Admin Dashboard',
+                apply_heading: 'Apply for challan settlement',
+                apply_intro: 'Send us your pending e-Challan. We check the document and, where the offence can be compounded, assign an advocate to take it up before the court or Lok Adalat.',
+                apply_step1: '1. Applicant and challan details',
+                lbl_name: 'Full name',
+                lbl_phone: 'Mobile number',
+                lbl_vehicle: 'Vehicle number',
+                lbl_challan: 'Challan number',
+                lbl_amount: 'Challan amount (₹)',
+                lbl_file: 'Challan copy or screenshot',
+                lbl_utr: '12-Digit UPI UTR Number (Service Fee Payment Reference)',
+                btn_submit: 'Submit Application',
+                fee_calc: 'Fee calculator',
+                calc_challan: 'Challan amount',
+                calc_fee: 'Our service fee',
+                fee_note: 'You pay only the service fee now. The fine or compounding amount fixed by the authority is separate.',
+                upi_heading: 'Pay Service Fee via UPI',
+                btn_copy: 'Copy',
+                upi_steps: '1. Pay the service fee shown above via any UPI app.<br>2. Enter the 12-digit UTR number in the form.',
+                tbl_challan: 'Challan amount',
+                tbl_fee: 'Service fee',
+                track_heading: 'Track Case Status',
+                track_intro: 'Enter your tracking code (for example CHL-1001) to view live progress.',
+                btn_track: 'Track',
+                dash_heading: 'My Citizen Dashboard',
+                dash_intro: 'View all challans submitted under your Citizen account.',
+                btn_refresh: 'Refresh Cases',
+                lawyer_heading: 'Advocate / Lawyer Portal',
+                lawyer_intro: 'Only admin-approved advocates can view and update their assigned cases here.',
+                btn_view_assigned: 'View Assigned Cases',
+                admin_heading: 'Admin Dashboard',
+                btn_open: 'Open',
+                lbl_email: 'Email Address',
+                lbl_password: 'Password',
+                lbl_role: 'Role',
+                lbl_bar: 'Bar Council ID (Required for Advocate)',
+                chat_fab: 'Legal Assistant',
+                chat_title: 'NyayaChallan Assistant',
+                chat_disclaimer: 'Private legal assistance service, not a government or court website.',
+                chat_welcome: 'Hello! Ask about fees, Lok Adalat, court appearance, or tracking code.',
+                chat_placeholder_in: 'Type your question...',
+                btn_send: 'Send'
+            },
+            hi: {
+                disclaimer: 'यह एक निजी कानूनी सहायता सेवा है। यह कोई सरकारी, ट्रैफिक पुलिस या न्यायालय की वेबसाइट नहीं है।',
+                subtitle: 'ट्रैफिक ई-चालान निपटान और लोक अदालत सहायता',
+                login_signup: 'लॉगिन / साइन अप',
+                logout: 'लॉग आउट',
+                tab_apply: 'निपटान हेतु आवेदन',
+                tab_track: 'स्थिति देखें',
+                tab_dashboard: 'मेरा डैशबोर्ड',
+                tab_lawyer: 'वकील पोर्टल',
+                tab_admin: 'एडमिन डैशबोर्ड',
+                apply_heading: 'चालान निपटान के लिए आवेदन करें',
+                apply_intro: 'अपना लंबित ई-चालान भेजें। हम दस्तावेज़ की जाँच करते हैं और कंपाउंडेबल मामलों में कोर्ट या लोक अदालत के लिए वकील नियुक्त करते हैं।',
+                apply_step1: '1. आवेदक और चालान का विवरण',
+                lbl_name: 'पूरा नाम',
+                lbl_phone: 'मोबाइल नंबर',
+                lbl_vehicle: 'वाहन नंबर',
+                lbl_challan: 'चालान नंबर',
+                lbl_amount: 'चालान राशि (₹)',
+                lbl_file: 'चालान की कॉपी या स्क्रीनशॉट',
+                lbl_utr: '12-अंकों का UPI UTR नंबर (सेवा शुल्क भुगतान संदर्भ)',
+                btn_submit: 'आवेदन जमा करें',
+                fee_calc: 'शुल्क कैलकुलेटर',
+                calc_challan: 'चालान राशि',
+                calc_fee: 'हमारा सेवा शुल्क',
+                fee_note: 'अभी आप केवल सेवा शुल्क देते हैं। जुर्माना या समझौता राशि अलग से देनी होती है।',
+                upi_heading: 'UPI से सेवा शुल्क भुगतान करें',
+                btn_copy: 'कॉपी करें',
+                upi_steps: '1. ऊपर दिखाया गया सेवा शुल्क किसी भी UPI ऐप से भेजें।<br>2. फॉर्म में 12-अंकों का UTR नंबर दर्ज करें।',
+                tbl_challan: 'चालान राशि',
+                tbl_fee: 'सेवा शुल्क',
+                track_heading: 'केस की स्थिति देखें',
+                track_intro: 'लाइव प्रगति देखने के लिए अपना ट्रैकिंग कोड (जैसे CHL-1001) दर्ज करें।',
+                btn_track: 'ट्रैक करें',
+                dash_heading: 'मेरा नागरिक डैशबोर्ड',
+                dash_intro: 'अपने नागरिक खाते से जमा किए गए सभी चालान यहाँ देखें।',
+                btn_refresh: 'रिफ्रेश करें',
+                lawyer_heading: 'वकील / एडवोकेट पोर्टल',
+                lawyer_intro: 'केवल एडमिन द्वारा स्वीकृत वकील ही यहाँ अपने असाइन किए गए केस देख और अपडेट कर सकते हैं।',
+                btn_view_assigned: 'असाइन किए गए केस देखें',
+                admin_heading: 'एडमिन डैशबोर्ड',
+                btn_open: 'खोलें',
+                lbl_email: 'ईमेल पता',
+                lbl_password: 'पासवर्ड',
+                lbl_role: 'भूमिका',
+                lbl_bar: 'बार काउंसिल आईडी (वकील के लिए अनिवार्य)',
+                chat_fab: 'कानूनी सहायक',
+                chat_title: 'NyayaChallan सहायक',
+                chat_disclaimer: 'यह एक निजी कानूनी सहायता सेवा है, सरकारी या न्यायालय की वेबसाइट नहीं है।',
+                chat_welcome: 'नमस्ते! शुल्क, लोक अदालत, कोर्ट उपस्थिति या ट्रैकिंग कोड के बारे में पूछें।',
+                chat_placeholder_in: 'अपना सवाल लिखें...',
+                btn_send: 'भेजें'
+            }
+        };
+
         let signupMode = false;
+        let pendingChatOpen = false;
+        let adminToken = '';
+        let registeredLawyers = [];
 
-        function isUserLoggedIn() {
-            return Boolean(localStorage.getItem('nyaya_token') && localStorage.getItem('nyaya_name'));
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
         }
 
-        function guardInteraction(e) {
-            if (!isUserLoggedIn()) {
-                e.preventDefault();
-                e.stopPropagation();
-                openAuthModal();
-            }
+        function isLoggedIn() {
+            return Boolean(localStorage.getItem('nyaya_token'));
         }
 
-        function enforceInputLocks() {
-            const loggedIn = isUserLoggedIn();
-            const lockedInputs = document.querySelectorAll('.auth-locked-input');
-            const banner = document.getElementById('login-required-banner');
+        function getAuthHeaders(extra = {}) {
+            const token = localStorage.getItem('nyaya_token');
+            return token ? { ...extra, 'Authorization': 'Bearer ' + token } : { ...extra };
+        }
 
-            lockedInputs.forEach(inp => {
-                if (loggedIn) {
-                    inp.removeAttribute('disabled');
-                    inp.removeAttribute('readonly');
-                    if (inp.id === 'chat-msg-input') inp.placeholder = 'Type your question...';
-                    if (inp.id === 'f-name') inp.placeholder = 'Full name';
-                    if (inp.id === 'f-phone') inp.placeholder = '98XXXXXXXX';
-                } else {
-                    inp.setAttribute('disabled', 'true');
-                    inp.setAttribute('readonly', 'true');
-                }
+        function applyLang(lang) {
+            const dict = I18N[lang] || I18N.en;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (!dict[key]) return;
+                if (key === 'upi_steps') el.innerHTML = dict[key];
+                else el.innerText = dict[key];
             });
+            syncChatLockState();
+        }
 
-            if (loggedIn) {
-                banner.style.display = 'none';
-                document.getElementById('logged-out-controls').style.display = 'none';
-                document.getElementById('logged-in-controls').style.display = 'flex';
-                document.getElementById('header-user-name').innerText = localStorage.getItem('nyaya_name');
-                const nameInput = document.getElementById('f-name');
-                if (nameInput && !nameInput.value) {
-                    nameInput.value = localStorage.getItem('nyaya_name');
+        async function loadConfig() {
+            try {
+                const [cfgRes, lawRes] = await Promise.all([fetch('/api/config'), fetch('/api/lawyers')]);
+                if (cfgRes.ok) {
+                    const cfg = await cfgRes.json();
+                    if (cfg.upi_id) document.getElementById('upi-id-text').innerText = cfg.upi_id;
                 }
+                if (lawRes.ok) {
+                    registeredLawyers = await lawRes.json();
+                }
+            } catch (e) {}
+        }
+        loadConfig();
+
+        function copyUpiId() {
+            const upi = document.getElementById('upi-id-text').innerText;
+            if (navigator.clipboard) navigator.clipboard.writeText(upi).catch(() => {});
+            const btn = document.getElementById('copy-upi-btn');
+            btn.innerText = 'Copied!';
+            setTimeout(() => applyLang(document.getElementById('lang-select').value), 1200);
+        }
+
+        function syncChatLockState() {
+            const inp = document.getElementById('chat-msg-input');
+            const lang = document.getElementById('lang-select').value;
+            const dict = I18N[lang] || I18N.en;
+            if (isLoggedIn()) {
+                inp.disabled = false;
+                inp.style.pointerEvents = 'auto';
+                inp.placeholder = dict.chat_placeholder_in;
             } else {
-                banner.style.display = 'flex';
-                document.getElementById('logged-out-controls').style.display = 'flex';
-                document.getElementById('logged-in-controls').style.display = 'none';
+                inp.disabled = true;
+                inp.value = '';
+                inp.style.pointerEvents = 'none';
+                inp.placeholder = 'Chat karne ke liye pehle login karein';
             }
         }
 
-        function openAuthModal() {
+        function toggleChatPopup() {
+            document.getElementById('chat-popup').classList.toggle('open');
+            syncChatLockState();
+        }
+
+        function openAuthModal(fromChatbot = false) {
+            pendingChatOpen = Boolean(fromChatbot);
             document.getElementById('auth-modal').classList.add('open');
             document.getElementById('main-container').classList.add('blurred');
+            document.body.style.overflow = 'hidden';
         }
 
         function closeAuthModal() {
             document.getElementById('auth-modal').classList.remove('open');
             document.getElementById('main-container').classList.remove('blurred');
+            document.body.style.overflow = '';
         }
 
-        function toggleModalMode(e) {
-            e.preventDefault();
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('auth-modal').classList.contains('open')) {
+                pendingChatOpen = false;
+                closeAuthModal();
+            }
+        });
+
+        function updateSignupRoleFields() {
+            const role = document.getElementById('m-role').value;
+            const isAdv = role === 'advocate';
+            document.getElementById('m-mobile-wrap').style.display = (signupMode && !isAdv) ? 'block' : 'none';
+            document.getElementById('m-bar-wrap').style.display = (signupMode && isAdv) ? 'block' : 'none';
+            document.getElementById('m-mobile').required = signupMode && !isAdv;
+            document.getElementById('m-bar').required = signupMode && isAdv;
+        }
+
+        function toggleModalMode(e, keepAlert = false) {
+            if (e) e.preventDefault();
             signupMode = !signupMode;
-            document.getElementById('modal-alert').className = 'alert';
+            if (!keepAlert) document.getElementById('modal-alert').className = 'alert';
             document.getElementById('auth-modal-title').innerText = signupMode ? 'Create Account' : 'Sign In';
-            document.getElementById('auth-modal-sub').innerText = signupMode ? 'Register on NyayaChallan' : 'Login required before typing or applying';
-            document.getElementById('m-name-wrap').style.display = signupMode ? 'block' : 'none';
+            document.getElementById('auth-modal-sub').innerText = signupMode ? 'Register on NyayaChallan' : 'Access your NyayaChallan portal';
             document.getElementById('m-role-wrap').style.display = signupMode ? 'block' : 'none';
-            document.getElementById('m-bar-wrap').style.display = (signupMode && document.getElementById('m-role').value === 'advocate') ? 'block' : 'none';
+            document.getElementById('m-name-wrap').style.display = signupMode ? 'block' : 'none';
+            document.getElementById('m-name').required = signupMode;
+            updateSignupRoleFields();
+            document.getElementById('m-pass').autocomplete = signupMode ? 'new-password' : 'current-password';
             document.getElementById('m-submit-btn').innerText = signupMode ? 'Create Account' : 'Sign In';
             document.getElementById('m-switch-text').innerText = signupMode ? 'Already have an account?' : "Don't have an account?";
             document.getElementById('m-switch-link').innerText = signupMode ? 'Sign In' : 'Sign Up';
@@ -401,12 +545,14 @@
             const alertBox = document.getElementById('modal-alert');
             alertBox.className = 'alert';
             const url = signupMode ? '/api/signup' : '/api/login';
+            const role = document.getElementById('m-role').value;
             const body = signupMode ? {
                 name: document.getElementById('m-name').value,
                 email: document.getElementById('m-email').value,
                 password: document.getElementById('m-pass').value,
-                role: document.getElementById('m-role').value,
-                bar_council_id: document.getElementById('m-bar').value
+                role: role,
+                mobile: role === 'citizen' ? document.getElementById('m-mobile').value : null,
+                bar_council_id: role === 'advocate' ? document.getElementById('m-bar').value : null
             } : {
                 email: document.getElementById('m-email').value,
                 password: document.getElementById('m-pass').value
@@ -419,20 +565,7 @@
                     body: JSON.stringify(body)
                 });
                 const data = await res.json();
-                
-                if (!res.ok) {
-                    let errorMsg = "Authentication error";
-                    if (typeof data.detail === 'string') {
-                        errorMsg = data.detail;
-                    } else if (Array.isArray(data.detail)) {
-                        errorMsg = data.detail.map(d => d.msg || JSON.stringify(d)).join(', ');
-                    } else if (typeof data.detail === 'object' && data.detail !== null) {
-                        errorMsg = JSON.stringify(data.detail);
-                    } else if (data.message) {
-                        errorMsg = data.message;
-                    }
-                    throw new Error(errorMsg);
-                }
+                if (!res.ok) throw new Error(data.detail || 'Authentication error');
 
                 alertBox.className = 'alert success';
                 alertBox.innerText = data.message;
@@ -440,9 +573,18 @@
                     localStorage.setItem('nyaya_token', data.token);
                     localStorage.setItem('nyaya_name', data.name);
                     localStorage.setItem('nyaya_role', data.role);
-                    setTimeout(() => { closeAuthModal(); enforceInputLocks(); }, 600);
+                    if (data.mobile) localStorage.setItem('nyaya_mobile', data.mobile);
+                    closeAuthModal();
+                    checkHeaderAuth();
+                    if (pendingChatOpen) {
+                        pendingChatOpen = false;
+                        document.getElementById('chat-popup').classList.add('open');
+                        document.getElementById('chat-msg-input').focus();
+                    }
+                    if (document.getElementById('tab-dashboard').classList.contains('active')) loadCitizenDash();
+                    if (document.getElementById('tab-lawyer').classList.contains('active')) loadLawyerCases();
                 } else {
-                    setTimeout(() => { toggleModalMode(new Event('click')); }, 800);
+                    toggleModalMode(null, true);
                 }
             } catch (err) {
                 alertBox.className = 'alert error';
@@ -450,19 +592,46 @@
             }
         });
 
-        function logoutUser() {
-            localStorage.clear();
-            location.reload();
+        function checkHeaderAuth() {
+            const name = localStorage.getItem('nyaya_name');
+            const role = localStorage.getItem('nyaya_role');
+            const mobile = localStorage.getItem('nyaya_mobile');
+            if (isLoggedIn() && name) {
+                document.getElementById('logged-out-controls').style.display = 'none';
+                document.getElementById('logged-in-controls').style.display = 'flex';
+                document.getElementById('header-user-name').innerText = name;
+                document.getElementById('header-user-role').innerText = (role || 'citizen').toUpperCase();
+                if (!document.getElementById('f-name').value) document.getElementById('f-name').value = name;
+                if (mobile && !document.getElementById('f-phone').value) document.getElementById('f-phone').value = mobile;
+            } else {
+                document.getElementById('logged-out-controls').style.display = 'block';
+                document.getElementById('logged-in-controls').style.display = 'none';
+            }
+            syncChatLockState();
         }
 
-        // Run lock check immediately on page load
-        enforceInputLocks();
+        function logoutUser() {
+            localStorage.removeItem('nyaya_token');
+            localStorage.removeItem('nyaya_name');
+            localStorage.removeItem('nyaya_role');
+            localStorage.removeItem('nyaya_mobile');
+            const lang = document.getElementById('lang-select').value;
+            const dict = I18N[lang] || I18N.en;
+            document.getElementById('chat-messages').innerHTML =
+                `<div style="margin-bottom: 8px; color: #334155;" data-i18n="chat_welcome">${escapeHtml(dict.chat_welcome)}</div>`;
+            document.getElementById('dash-output').innerHTML = '';
+            document.getElementById('lawyer-output').innerHTML = '';
+            checkHeaderAuth();
+        }
+        checkHeaderAuth();
 
         function switchTab(tabId, el) {
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
             document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
             el.classList.add('active');
             document.getElementById('tab-' + tabId).classList.add('active');
+            if (tabId === 'dashboard') loadCitizenDash();
+            if (tabId === 'lawyer') loadLawyerCases();
         }
 
         function updateFeeCalc() {
@@ -480,7 +649,6 @@
         }
 
         async function autoOCR() {
-            if (!isUserLoggedIn()) { openAuthModal(); return; }
             const file = document.getElementById('f-file').files[0];
             if (!file) return;
             const msg = document.getElementById('ocr-msg');
@@ -495,13 +663,15 @@
                     if (data.fields.challan_number) document.getElementById('f-challan').value = data.fields.challan_number;
                     if (data.fields.original_amount) { document.getElementById('f-amount').value = data.fields.original_amount; updateFeeCalc(); }
                     msg.innerText = Object.keys(data.fields).length ? 'Fields auto-filled from document.' : 'Please fill details manually.';
+                } else {
+                    msg.innerText = data.detail || 'Please fill details manually.';
                 }
             } catch (e) { msg.innerText = ''; }
         }
 
         document.getElementById('submit-form').addEventListener('submit', async function(e) {
             e.preventDefault();
-            if (!isUserLoggedIn()) { openAuthModal(); return; }
+            if (!isLoggedIn()) { openAuthModal(false); return; }
             const alertBox = document.getElementById('apply-alert');
             alertBox.className = 'alert';
             const fd = new FormData();
@@ -514,14 +684,14 @@
             fd.append('challan_file', document.getElementById('f-file').files[0]);
 
             try {
-                const res = await fetch('/api/submit', { method: 'POST', body: fd });
+                const res = await fetch('/api/submit', { method: 'POST', headers: getAuthHeaders(), body: fd });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'Submission failed');
                 alertBox.className = 'alert success';
-                alertBox.innerHTML = `Application submitted! Your tracking code is <strong>${data.tracking_code}</strong> (Service Fee: ₹${data.service_fee}).`;
+                alertBox.innerHTML = `Application submitted! Your tracking code is <strong>${escapeHtml(data.tracking_code)}</strong> (Service Fee: ₹${escapeHtml(data.service_fee)}).`;
                 e.target.reset();
-                enforceInputLocks();
                 updateFeeCalc();
+                checkHeaderAuth();
             } catch (err) {
                 alertBox.className = 'alert error';
                 alertBox.innerText = err.message;
@@ -534,15 +704,25 @@
             const out = document.getElementById('track-output');
             alertBox.className = 'alert';
             out.style.display = 'none';
-            if (!code) return;
+            if (!code) {
+                alertBox.className = 'alert error';
+                alertBox.innerText = 'Please enter a tracking code, for example CHL-1001.';
+                return;
+            }
             try {
                 const res = await fetch('/api/track/' + encodeURIComponent(code));
                 const d = await res.json();
                 if (!res.ok) throw new Error(d.detail || 'Not found');
+                const stepsHtml = (d.timeline || []).map(t =>
+                    `<span class="badge ${escapeHtml(t.state)}" style="margin-right:6px;margin-bottom:6px;">${escapeHtml(t.label)}</span>`
+                ).join('');
                 out.innerHTML = `
-                    <p><strong>Tracking Code:</strong> ${d.tracking_code} | <strong>Status:</strong> ${d.status_label}</p>
-                    <p><strong>Vehicle:</strong> ${d.vehicle_number} | <strong>Amount:</strong> ₹${d.original_amount} | <strong>Advocate:</strong> ${d.assigned_lawyer || 'Not assigned yet'}</p>
-                    ${d.receipt_url ? `<p><a href="${d.receipt_url}" style="color:#EA580C;font-weight:bold;">Download Service Receipt</a></p>` : ''}
+                    <p><strong>Tracking Code:</strong> ${escapeHtml(d.tracking_code)} | <strong>Status:</strong> ${escapeHtml(d.status_label)}</p>
+                    <p><strong>Vehicle:</strong> ${escapeHtml(d.vehicle_number)} | <strong>Amount:</strong> ₹${escapeHtml(d.original_amount)} | <strong>Advocate:</strong> ${escapeHtml(d.assigned_lawyer || 'Not assigned yet')}</p>
+                    ${d.hearing_date ? `<p><strong>Hearing Date:</strong> ${escapeHtml(d.hearing_date)}</p>` : ''}
+                    ${d.remarks ? `<p><strong>Remarks:</strong> ${escapeHtml(d.remarks)}</p>` : ''}
+                    <div style="margin: 10px 0;">${stepsHtml}</div>
+                    ${d.receipt_url ? `<p><a href="${escapeHtml(d.receipt_url)}" style="color:#EA580C;font-weight:bold;">Download Service Receipt</a></p>` : ''}
                 `;
                 out.style.display = 'block';
             } catch (err) {
@@ -551,51 +731,243 @@
             }
         }
 
+        async function downloadWithHeaders(url, headers, filename) {
+            const res = await fetch(url, { headers });
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                alert(err.detail || 'Unable to download document.');
+                return;
+            }
+            const blob = await res.blob();
+            const blobUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            if (filename) a.download = filename;
+            else a.target = '_blank';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        }
+
         async function loadCitizenDash() {
-            const phone = document.getElementById('dash-phone').value;
-            const pin = document.getElementById('dash-pin').value;
             const out = document.getElementById('dash-output');
-            const res = await fetch('/api/user/dashboard', { headers: { 'x-user-phone': phone, 'x-user-pin': pin } });
+            if (!isLoggedIn()) {
+                out.innerHTML = `<p style="color:#475569;">Please log in as a Citizen to view your cases. <button type="button" class="btn-secondary" onclick="openAuthModal(false)">Sign In</button></p>`;
+                return;
+            }
+            const res = await fetch('/api/user/dashboard', { headers: getAuthHeaders() });
             const d = await res.json();
-            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${d.detail}</p>`; return; }
-            out.innerHTML = d.challans.map(c => `<div class="card" style="padding:14px;"><strong>${c.tracking_code}</strong> — ${c.vehicle_number} — ${c.status_label}</div>`).join('') || '<p>No cases found.</p>';
+            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${escapeHtml(d.detail || 'Unable to load dashboard')}</p>`; return; }
+            out.innerHTML = d.challans.map(c => `
+                <div class="card" style="padding:16px;">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                        <strong>${escapeHtml(c.tracking_code)} — ${escapeHtml(c.vehicle_number)}</strong>
+                        <span class="badge current">${escapeHtml(c.status_label)}</span>
+                    </div>
+                    <p style="margin:8px 0;font-size:13px;color:#475569;">Challan: ${escapeHtml(c.challan_number)} | Amount: ₹${escapeHtml(c.original_amount)} | Advocate: ${escapeHtml(c.assigned_lawyer || 'Pending')}${c.hearing_date ? ' | Hearing: ' + escapeHtml(c.hearing_date) : ''}</p>
+                    ${c.remarks ? `<p style="margin:4px 0;font-size:13px;">Remarks: ${escapeHtml(c.remarks)}</p>` : ''}
+                    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-secondary" onclick="downloadWithHeaders('/api/vakalatnama/${encodeURIComponent(c.tracking_code)}', getAuthHeaders(), 'vakalatnama-${escapeHtml(c.tracking_code)}.pdf')">Download Vakalatnama PDF</button>
+                        ${c.status === 'RESOLVED' ? `<a class="btn-secondary" style="text-decoration:none;" href="/api/receipt/${encodeURIComponent(c.tracking_code)}">Download Receipt</a>` : ''}
+                    </div>
+                </div>
+            `).join('') || '<p>No cases found for your account yet.</p>';
         }
 
         async function loadLawyerCases() {
-            const id = document.getElementById('law-id').value;
-            const pin = document.getElementById('law-pin').value;
             const out = document.getElementById('lawyer-output');
-            const res = await fetch('/api/lawyer/challans', { headers: { 'x-lawyer-id': id, 'x-lawyer-pin': pin } });
+            if (!isLoggedIn()) {
+                out.innerHTML = `<p style="color:#475569;">Please log in with your approved Advocate account. <button type="button" class="btn-secondary" onclick="openAuthModal(false)">Sign In</button></p>`;
+                return;
+            }
+            const res = await fetch('/api/lawyer/challans', { headers: getAuthHeaders() });
             const d = await res.json();
-            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${d.detail}</p>`; return; }
-            out.innerHTML = d.map(c => `<div class="card" style="padding:14px;"><strong>${c.tracking_code}</strong> — ${c.user_name} (${c.vehicle_number}) — ${c.status}</div>`).join('') || '<p>No cases assigned.</p>';
+            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${escapeHtml(d.detail || 'Access denied')}</p>`; return; }
+            out.innerHTML = d.map(c => `
+                <div class="card" style="padding:16px;">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                        <strong>${escapeHtml(c.tracking_code)} — ${escapeHtml(c.vehicle_number)}</strong>
+                        <span class="badge current">${escapeHtml(c.status)}</span>
+                    </div>
+                    <p style="margin:4px 0 12px 0;font-size:13px;color:#475569;">Challan: ${escapeHtml(c.challan_number)} | Amount: ₹${escapeHtml(c.original_amount)}</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="law-status-${c.id}">Status</label>
+                            <select id="law-status-${c.id}">
+                                <option value="LAWYER_ASSIGNED" ${c.status==='LAWYER_ASSIGNED'?'selected':''}>Lawyer Assigned</option>
+                                <option value="IN_COURT" ${c.status==='IN_COURT'?'selected':''}>In Court</option>
+                                <option value="RESOLVED" ${c.status==='RESOLVED'?'selected':''}>Resolved</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="law-date-${c.id}">Hearing Date (YYYY-MM-DD)</label>
+                            <input type="date" id="law-date-${c.id}" value="${escapeHtml(c.hearing_date)}">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="law-rem-${c.id}">Remarks</label>
+                        <input type="text" id="law-rem-${c.id}" value="${escapeHtml(c.remarks)}" placeholder="Court / Lok Adalat update">
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <button type="button" class="btn-primary" onclick="updateLawyerCase(${c.id})">Save Update</button>
+                        <button type="button" class="btn-secondary" onclick="downloadWithHeaders('${escapeHtml(c.file_url)}', getAuthHeaders())">View Challan File</button>
+                        <span id="law-msg-${c.id}" style="font-size:12px;"></span>
+                    </div>
+                </div>
+            `).join('') || '<p>No cases assigned yet.</p>';
+        }
+
+        async function updateLawyerCase(id) {
+            const msg = document.getElementById('law-msg-' + id);
+            msg.innerText = 'Saving...';
+            const res = await fetch('/api/lawyer/challans/' + id, {
+                method: 'PATCH',
+                headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                body: JSON.stringify({
+                    status: document.getElementById('law-status-' + id).value,
+                    hearing_date: document.getElementById('law-date-' + id).value,
+                    remarks: document.getElementById('law-rem-' + id).value
+                })
+            });
+            const d = await res.json();
+            if (!res.ok) { msg.style.color = '#991B1B'; msg.innerText = d.detail || 'Update failed'; return; }
+            msg.style.color = '#065F46';
+            msg.innerText = 'Saved!';
+            loadLawyerCases();
+        }
+
+        async function adminSignIn() {
+            const pin = document.getElementById('admin-pin-input').value;
+            const out = document.getElementById('admin-output');
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ pin })
+            });
+            const d = await res.json();
+            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${escapeHtml(d.detail || 'Unauthorized')}</p>`; return; }
+            adminToken = d.token;
+            await loadAdminCases();
         }
 
         async function loadAdminCases() {
-            const pin = document.getElementById('admin-pin-input').value;
+            const headers = { 'Authorization': 'Bearer ' + adminToken };
+            const advOut = document.getElementById('admin-advocates-output');
             const out = document.getElementById('admin-output');
-            const res = await fetch('/api/admin/challans', { headers: { 'x-admin-pin': pin } });
+            const [advRes, chRes, lawRes] = await Promise.all([
+                fetch('/api/admin/advocates', { headers }),
+                fetch('/api/admin/challans', { headers }),
+                fetch('/api/lawyers')
+            ]);
+            if (lawRes.ok) registeredLawyers = await lawRes.json();
+
+            if (advRes.ok) {
+                const advs = await advRes.json();
+                advOut.innerHTML = `<h3 style="margin:0 0 10px 0;font-size:16px;">Advocate Registrations</h3>` + (advs.map(a => `
+                    <div class="card" style="padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <div>
+                            <strong>${escapeHtml(a.name)}</strong> (${escapeHtml(a.email)}) — Bar ID: <code>${escapeHtml(a.bar_council_id)}</code>
+                            <span class="badge ${a.verified ? 'done' : 'current'}" style="margin-left:6px;">${a.verified ? 'Verified' : 'Pending'}</span>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="setAdvocateVerified(${a.id}, ${!a.verified})">${a.verified ? 'Revoke' : 'Approve'}</button>
+                    </div>
+                `).join('') || '<p style="font-size:13px;color:#64748B;">No advocates registered yet.</p>');
+            }
+
+            const d = await chRes.json();
+            if (!chRes.ok) { out.innerHTML = `<p style="color:#991B1B;">${escapeHtml(d.detail || 'Unauthorized')}</p>`; return; }
+            const statuses = ['SUBMITTED', 'DOCUMENT_VERIFIED', 'LAWYER_ASSIGNED', 'IN_COURT', 'RESOLVED'];
+            out.innerHTML = `<h3 style="margin:0 0 10px 0;font-size:16px;">Challan Applications</h3>` + (d.map(c => `
+                <div class="card" style="padding:16px;">
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                        <strong>${escapeHtml(c.tracking_code)} — ${escapeHtml(c.user_name)} (${escapeHtml(c.vehicle_number)})</strong>
+                        <span class="badge current">${escapeHtml(c.status)}</span>
+                    </div>
+                    <p style="margin:4px 0 12px 0;font-size:13px;color:#475569;">Phone: ${escapeHtml(c.phone_number)} | Challan: ${escapeHtml(c.challan_number)} | Amount: ₹${escapeHtml(c.original_amount)} | Fee: ₹${escapeHtml(c.service_fee)} | UTR: ${escapeHtml(c.utr_number)}</p>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="adm-status-${c.id}">Status</label>
+                            <select id="adm-status-${c.id}">
+                                ${statuses.map(s => `<option value="${s}" ${c.status===s?'selected':''}>${s}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm-law-${c.id}">Assign Verified Advocate</label>
+                            <select id="adm-law-${c.id}">
+                                <option value="0">-- Unassigned --</option>
+                                ${registeredLawyers.map(l => `<option value="${l.id}" ${c.assigned_advocate_id===l.id?'selected':''}>${escapeHtml(l.name)} (${escapeHtml(l.bar_council_id)})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="adm-date-${c.id}">Hearing Date (YYYY-MM-DD)</label>
+                            <input type="date" id="adm-date-${c.id}" value="${escapeHtml(c.hearing_date)}">
+                        </div>
+                        <div class="form-group">
+                            <label for="adm-rem-${c.id}">Remarks</label>
+                            <input type="text" id="adm-rem-${c.id}" value="${escapeHtml(c.remarks)}" placeholder="Admin remarks">
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <button type="button" class="btn-primary" onclick="updateAdminCase(${c.id})">Save Update</button>
+                        <button type="button" class="btn-secondary" onclick="downloadWithHeaders('${escapeHtml(c.file_url)}', {'Authorization': 'Bearer ' + adminToken})">View Challan File</button>
+                        <a class="btn-secondary" style="text-decoration:none;" href="${escapeHtml(c.whatsapp_link)}" target="_blank" rel="noopener">WhatsApp Update</a>
+                        <span id="adm-msg-${c.id}" style="font-size:12px;"></span>
+                    </div>
+                </div>
+            `).join('') || '<p>No records yet.</p>');
+        }
+
+        async function setAdvocateVerified(id, verified) {
+            await fetch('/api/admin/advocates/' + id, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + adminToken },
+                body: JSON.stringify({ verified })
+            });
+            loadAdminCases();
+        }
+
+        async function updateAdminCase(id) {
+            const msg = document.getElementById('adm-msg-' + id);
+            msg.innerText = 'Saving...';
+            const res = await fetch('/api/admin/challans/' + id, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + adminToken },
+                body: JSON.stringify({
+                    status: document.getElementById('adm-status-' + id).value,
+                    assigned_advocate_id: parseInt(document.getElementById('adm-law-' + id).value, 10) || 0,
+                    hearing_date: document.getElementById('adm-date-' + id).value,
+                    remarks: document.getElementById('adm-rem-' + id).value
+                })
+            });
             const d = await res.json();
-            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${d.detail}</p>`; return; }
-            out.innerHTML = d.map(c => `<div class="card" style="padding:14px;"><strong>${c.tracking_code}</strong> — ${c.user_name} (${c.vehicle_number}) — ₹${c.original_amount} — Status: ${c.status}</div>`).join('') || '<p>No records yet.</p>';
+            if (!res.ok) { msg.style.color = '#991B1B'; msg.innerText = d.detail || 'Update failed'; return; }
+            msg.style.color = '#065F46';
+            msg.innerText = 'Saved!';
+            loadAdminCases();
         }
 
         async function sendChatMsg(e) {
             e.preventDefault();
-            if (!isUserLoggedIn()) { openAuthModal(); return; }
+            if (!isLoggedIn()) { openAuthModal(true); return; }
             const inp = document.getElementById('chat-msg-input');
             const box = document.getElementById('chat-messages');
             const msg = inp.value.trim();
             if (!msg) return;
-            box.innerHTML += `<div style="margin-bottom:8px;text-align:right;font-weight:bold;">${msg}</div>`;
+            box.innerHTML += `<div style="margin-bottom:8px;text-align:right;font-weight:bold;">${escapeHtml(msg)}</div>`;
             inp.value = '';
             const res = await fetch('/api/chat', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({ message: msg, lang: document.getElementById('lang-select').value })
             });
             const d = await res.json();
-            box.innerHTML += `<div style="margin-bottom:8px;color:#0F172A;background:#E2E8F0;padding:8px;border-radius:6px;">${d.reply}</div>`;
+            if (!res.ok) {
+                if (res.status === 401) { logoutUser(); openAuthModal(true); return; }
+                box.innerHTML += `<div style="margin-bottom:8px;color:#991B1B;background:#FEF2F2;padding:8px;border-radius:6px;">${escapeHtml(d.detail || 'Error')}</div>`;
+            } else {
+                box.innerHTML += `<div style="margin-bottom:8px;color:#0F172A;background:#E2E8F0;padding:8px;border-radius:6px;">${escapeHtml(d.reply)}</div>`;
+            }
             box.scrollTop = box.scrollHeight;
         }
     </script>
