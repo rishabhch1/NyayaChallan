@@ -924,7 +924,7 @@ class LoginSchema(BaseModel):
   password: str
 
 
-@post("/api/login")
+@app.post("/api/login")
 async def login_user(data: LoginSchema):
   # Yahan aap apna database check lagayenge (SQLAlchemy se)
   # Filhal demo ke liye basic check rakh rahe hain:
