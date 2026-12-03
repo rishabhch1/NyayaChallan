@@ -40,7 +40,7 @@ class UserDB(Base):
   )  # Yahan role 'user' ya 'advocate' store hoga
   bar_council_id = Column(
       String, nullable=True
-  )  Sirf advocates ke liye optional ID
+  )  #Sirf advocates ke liye optional ID
 
 
 # Tables ko database mein create karne ke liye
