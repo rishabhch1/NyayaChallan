@@ -1,608 +1,512 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NyayaChallan — Traffic Challan Settlement & Court Assistance</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>NyayaChallan — Traffic e-Challan settlement and Lok Adalat assistance</title>
     <style>
-        .modal-blur-bg {
-            background: rgba(2, 6, 23, 0.72);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
+        body { font-family: Arial, sans-serif; color: #0F172A; margin: 0; padding: 0; background: #FFFFFF; }
+        .top-disclaimer { background: #0F172A; color: #F8FAFC; font-size: 12px; padding: 8px 24px; }
+        .container { max-width: 1120px; margin: 0 auto; padding: 24px; transition: filter 0.2s ease; }
+        .container.blurred { filter: blur(6px); pointer-events: none; user-select: none; }
+        header { padding-bottom: 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        h1 { margin: 0; font-size: 26px; color: #0F172A; }
+        .subtitle { font-size: 14px; color: #475569; margin-top: 4px; }
+        .nav-tabs { display: flex; gap: 24px; border-bottom: 2px solid #E2E8F0; margin-bottom: 24px; overflow-x: auto; }
+        .nav-tab { padding: 10px 0; font-size: 14px; font-weight: 600; color: #475569; text-decoration: none; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
+        .nav-tab.active { color: #EA580C; border-bottom-color: #EA580C; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 768px) { .form-grid, .two-col { grid-template-columns: 1fr !important; } }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 12px; font-weight: bold; color: #0F172A; margin-bottom: 6px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 14px; box-sizing: border-box; background: #FFFFFF; color: #0F172A; }
+        button.btn-primary { background: #EA580C; color: white; border: none; padding: 11px 20px; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 14px; }
+        button.btn-primary:hover { background: #C2410C; }
+        button.btn-secondary { background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; padding: 8px 14px; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 13px; }
+        .fee-box { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 8px; padding: 20px; }
+        .alert { padding: 12px 16px; border-radius: 6px; font-size: 14px; margin-bottom: 16px; display: none; }
+        .alert.success { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; display: block; }
+        .alert.error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; display: block; }
+        table { width: 100%; font-size: 13px; border-collapse: collapse; }
+        th, td { border-bottom: 1px solid #E2E8F0; padding: 8px 4px; text-align: left; }
+
+        /* Background Blur Modal Overlay */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
         }
-        #main-wrapper.blurred {
-            filter: blur(8px);
-            pointer-events: none;
-            user-select: none;
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 10px;
+            padding: 28px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+            position: relative;
         }
+        /* Floating Chat Button */
+        .chat-fab { position: fixed; bottom: 20px; left: 20px; background: #1E293B; color: #FFFFFF; border: none; padding: 12px 18px; border-radius: 999px; font-weight: bold; font-size: 13px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); z-index: 500; }
+        .chat-popup { display: none; position: fixed; bottom: 70px; left: 20px; width: 320px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); z-index: 500; overflow: hidden; }
+        .chat-popup.open { display: block; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans selection:bg-indigo-500 selection:text-white relative">
+<body>
 
-    <!-- MAIN WEBSITE WRAPPER (Blurs when Auth Modal opens) -->
-    <div id="main-wrapper" class="transition-all duration-300">
+    <div class="top-disclaimer">
+        Private legal assistance service. This is not a government, Traffic Police or court website.
+    </div>
 
-        <!-- Top Navigation Bar -->
-        <header class="border-b border-slate-800 bg-slate-900/70 sticky top-0 z-40 backdrop-blur-md">
-            <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-                <div class="flex items-center space-x-3">
-                    <span class="text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400">NyayaChallan</span>
-                    <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-medium">Legal Portal</span>
+    <!-- MAIN SITE CONTAINER -->
+    <div id="main-container" class="container">
+        <header>
+            <div>
+                <h1>NyayaChallan</h1>
+                <div class="subtitle">Traffic e-Challan settlement and Lok Adalat assistance</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <select id="lang-select" style="width: auto; padding: 7px 12px;">
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                </select>
+                <div id="logged-out-controls">
+                    <button onclick="openAuthModal()" class="btn-secondary">Login / Sign Up</button>
                 </div>
-                <nav class="hidden md:flex space-x-7 text-sm font-medium text-slate-300">
-                    <a href="#submit-section" class="hover:text-amber-400 transition">Submit Challan</a>
-                    <a href="#track-section" class="hover:text-amber-400 transition">Track Status</a>
-                    <a href="#dashboard-section" id="nav-dashboard-link" class="hidden hover:text-amber-400 transition">My Dashboard</a>
-                    <a href="#chat-section" class="hover:text-amber-400 transition">Legal Help</a>
-                </nav>
-                <div class="flex items-center space-x-3">
-                    <div id="user-info" class="hidden text-sm text-slate-300 flex items-center space-x-3">
-                        <div class="text-right hidden sm:block">
-                            <div id="display-name" class="font-semibold text-white leading-tight"></div>
-                            <div id="display-role" class="text-xs text-amber-400"></div>
-                        </div>
-                        <button onclick="logout()" class="text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 px-3 py-1.5 rounded-lg transition font-medium">Logout</button>
-                    </div>
-                    <div id="auth-buttons" class="flex items-center space-x-2">
-                        <button onclick="openAuthModal(false)" class="text-slate-300 hover:text-white text-sm font-semibold px-3 py-2 transition">
-                            Sign In
-                        </button>
-                        <button onclick="openAuthModal(true)" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 text-sm font-bold px-4 py-2 rounded-xl transition shadow-lg shadow-orange-600/20">
-                            Sign Up
-                        </button>
-                    </div>
+                <div id="logged-in-controls" style="display: none; align-items: center; gap: 8px; font-size: 13px;">
+                    <strong id="header-user-name"></strong>
+                    <button onclick="logoutUser()" class="btn-secondary" style="padding: 6px 10px;">Logout</button>
                 </div>
             </div>
         </header>
 
-        <!-- Hero Section -->
-        <main class="max-w-7xl mx-auto px-4 py-12 space-y-16">
-            <section class="text-center max-w-3xl mx-auto pt-4">
-                <div class="inline-block mb-4 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs text-amber-300 font-medium">
-                    Lok Adalat & Regular Traffic Court Assistance Across India
-                </div>
-                <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 leading-tight">
-                    Settle Pending Traffic Challans Without Hassle
-                </h1>
-                <p class="text-slate-400 text-base sm:text-lg mb-8">
-                    Upload your e-Challan, auto-fill details with OCR, calculate transparent service fees, and connect with verified advocates for court or Lok Adalat representation.
-                </p>
-                <div class="flex flex-wrap justify-center gap-4">
-                    <a href="#submit-section" class="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold px-6 py-3 rounded-xl transition shadow-lg shadow-orange-600/20">Submit Challan</a>
-                    <a href="#track-section" class="bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold px-6 py-3 rounded-xl transition">Track Case</a>
-                </div>
-            </section>
+        <div class="nav-tabs">
+            <a class="nav-tab active" onclick="switchTab('apply', this)">Apply for Settlement</a>
+            <a class="nav-tab" onclick="switchTab('track', this)">Track Status</a>
+            <a class="nav-tab" onclick="switchTab('dashboard', this)">My Dashboard</a>
+            <a class="nav-tab" onclick="switchTab('lawyer', this)">Advocate / Lawyer Portal</a>
+            <a class="nav-tab" onclick="switchTab('admin', this)">Admin Dashboard</a>
+        </div>
 
-            <!-- ROLE-BASED DASHBOARD (Visible when Logged In) -->
-            <section id="dashboard-section" class="hidden border-t border-slate-800/80 pt-12">
-                <div class="bg-slate-900/70 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                        <div>
-                            <h2 id="dash-heading" class="text-2xl font-bold text-amber-400">My Dashboard</h2>
-                            <p id="dash-subheading" class="text-slate-400 text-sm">Manage and monitor active challan cases.</p>
-                        </div>
-                        <button onclick="loadDashboardCases()" class="self-start sm:self-auto text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-lg border border-slate-700 transition">
-                            Refresh Cases
-                        </button>
-                    </div>
-                    <div id="dashboard-content" class="space-y-4">
-                        <p class="text-sm text-slate-400">Loading cases...</p>
-                    </div>
-                </div>
-            </section>
+        <!-- TAB 1: APPLY FOR SETTLEMENT -->
+        <section id="tab-apply" class="tab-panel active">
+            <h2 style="margin-top: 0;">Apply for challan settlement</h2>
+            <p style="color: #475569; font-size: 14px; margin-bottom: 24px;">Send us your pending e-Challan. We check the document and, where the offence can be compounded, assign an advocate to take it up before the court or Lok Adalat.</p>
 
-            <!-- SUBMIT CHALLAN SECTION -->
-            <section id="submit-section" class="border-t border-slate-800/80 pt-12">
-                <div class="max-w-3xl mx-auto bg-slate-900/70 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl">
-                    <h2 class="text-2xl font-bold mb-2 text-amber-400">Submit e-Challan for Settlement</h2>
-                    <p class="text-slate-400 text-sm mb-6">Upload your challan PDF or image first—our OCR tool will try to auto-fill vehicle number, challan number, and fine amount.</p>
+            <div id="apply-alert" class="alert"></div>
 
-                    <div id="submit-alert" class="hidden mb-6 p-4 rounded-xl text-sm font-medium"></div>
-
-                    <form id="challan-form" class="space-y-5">
-                        <!-- File Upload + OCR -->
-                        <div class="p-4 bg-slate-950 rounded-xl border border-dashed border-slate-700">
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-2">1. Upload Challan Copy (PDF, JPG, PNG, WEBP — Max 5MB)</label>
-                            <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                                <input type="file" id="challan_file" accept=".pdf,.jpg,.jpeg,.png,.webp" required class="text-sm text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-amber-500/20 file:text-amber-300 hover:file:bg-amber-500/30">
-                                <button type="button" onclick="runOCR()" id="ocr-btn" class="text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 px-3 py-2 rounded-lg transition">
-                                    Auto-Fill via OCR
-                                </button>
+            <div class="two-col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
+                <div class="card">
+                    <h3 style="margin-top: 0; font-size: 16px; margin-bottom: 16px;">1. Applicant and challan details</h3>
+                    <form id="submit-form">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Full name</label>
+                                <input type="text" id="f-name" required placeholder="Full name">
                             </div>
-                            <p id="ocr-status" class="text-xs text-slate-400 mt-2"></p>
-                        </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Full Name</label>
-                                <input type="text" id="c-name" required placeholder="Rishabh Choudhary" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
+                            <div class="form-group">
+                                <label>Mobile number</label>
+                                <input type="tel" id="f-phone" required placeholder="98XXXXXXXX">
                             </div>
-                            <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">10-Digit Mobile Number</label>
-                                <input type="tel" id="c-phone" required placeholder="9876543210" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
+                            <div class="form-group">
+                                <label>Vehicle number</label>
+                                <input type="text" id="f-vehicle" required placeholder="DL01AB1234" style="text-transform: uppercase;">
+                            </div>
+                            <div class="form-group">
+                                <label>Challan number</label>
+                                <input type="text" id="f-challan" required placeholder="AS PRINTED ON THE E-CHALLAN" style="text-transform: uppercase;">
+                            </div>
+                            <div class="form-group">
+                                <label>Challan amount (₹)</label>
+                                <input type="number" id="f-amount" required min="1" max="200000" placeholder="1000" oninput="updateFeeCalc()">
+                            </div>
+                            <div class="form-group">
+                                <label>Challan copy or screenshot</label>
+                                <input type="file" id="f-file" required accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="autoOCR()">
+                                <small id="ocr-msg" style="color: #475569; font-size: 11px;"></small>
                             </div>
                         </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Vehicle Number</label>
-                                <input type="text" id="c-vehicle" required placeholder="DL01AB1234" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm uppercase">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">e-Challan Number</label>
-                                <input type="text" id="c-challan-no" required placeholder="DL1234567890" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm uppercase">
-                            </div>
+                        <div class="form-group">
+                            <label>12-Digit UPI UTR Number (Service Fee Payment Reference)</label>
+                            <input type="text" id="f-utr" required maxlength="12" placeholder="12-digit UPI UTR number">
                         </div>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Challan Fine Amount (₹)</label>
-                                <input type="number" id="c-amount" required min="1" max="200000" placeholder="2000" oninput="updateFeePreview()" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
-                                <p id="fee-preview" class="text-xs text-amber-400 mt-1">Service Fee: Enter amount to calculate</p>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">12-Digit UPI UTR Number</label>
-                                <input type="text" id="c-utr" required maxlength="12" placeholder="412345678901" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
-                            </div>
-                        </div>
-
-                        <button type="submit" id="challan-submit-btn" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold py-3 rounded-xl transition shadow-lg shadow-orange-600/20 text-sm">
-                            Submit Application & Generate Tracking ID
-                        </button>
+                        <button type="submit" class="btn-primary">Submit Application</button>
                     </form>
                 </div>
-            </section>
 
-            <!-- TRACK STATUS SECTION -->
-            <section id="track-section" class="border-t border-slate-800/80 pt-12">
-                <div class="max-w-3xl mx-auto bg-slate-900/70 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl">
-                    <h2 class="text-2xl font-bold mb-2 text-orange-400">Track Real-Time Case Status</h2>
-                    <p class="text-slate-400 text-sm mb-6">Enter your tracking code (e.g. CHL-1001) to view timeline updates, assigned advocate, and hearing dates.</p>
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <input type="text" id="track-input" placeholder="Enter Tracking Code (e.g. CHL-1001)" class="flex-1 px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-orange-500 text-sm uppercase">
-                        <button onclick="trackChallan()" class="bg-orange-600 hover:bg-orange-500 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition">Track Case</button>
+                <div class="fee-box">
+                    <h3 style="margin-top: 0; font-size: 16px; margin-bottom: 16px;">Fee calculator</h3>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px;">
+                        <span>Challan amount</span>
+                        <span id="calc-challan">₹0</span>
                     </div>
+                    <div style="display: flex; justify-content: space-between; font-size: 14px; font-weight: bold; margin-bottom: 16px; border-bottom: 1px solid #CBD5E1; padding-bottom: 12px;">
+                        <span>Our service fee</span>
+                        <span id="calc-fee">₹0</span>
+                    </div>
+                    <p style="font-size: 12px; color: #64748B; margin-bottom: 20px;">You pay only the service fee now. The fine or compounding amount fixed by the authority is separate.</p>
+                    
+                    <table>
+                        <tr><th>Challan amount</th><th style="text-align: right;">Service fee</th></tr>
+                        <tr><td>Up to ₹1,000</td><td style="text-align: right;">₹299</td></tr>
+                        <tr><td>₹1,001 to ₹2,500</td><td style="text-align: right;">₹499</td></tr>
+                        <tr><td>₹2,501 to ₹5,000</td><td style="text-align: right;">₹799</td></tr>
+                        <tr><td>₹5,001 to ₹10,000</td><td style="text-align: right;">₹1,199</td></tr>
+                        <tr><td>Above ₹10,000</td><td style="text-align: right;">₹1,999</td></tr>
+                    </table>
+                </div>
+            </div>
+        </section>
 
-                    <div id="track-error" class="hidden mt-4 p-3 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-300 text-sm"></div>
+        <!-- TAB 2: TRACK STATUS -->
+        <section id="tab-track" class="tab-panel">
+            <div class="card">
+                <h2 style="margin-top: 0; font-size: 20px;">Track Case Status</h2>
+                <p style="color: #475569; font-size: 14px;">Enter your tracking code (for example CHL-1001) to view live progress.</p>
+                <div style="display: flex; gap: 10px; max-width: 480px; margin-bottom: 16px;">
+                    <input type="text" id="track-code-input" placeholder="CHL-1001" style="text-transform: uppercase;">
+                    <button onclick="fetchTrack()" class="btn-primary">Track</button>
+                </div>
+                <div id="track-alert" class="alert"></div>
+                <div id="track-output" style="display: none; border-top: 1px solid #E2E8F0; padding-top: 16px;"></div>
+            </div>
+        </section>
 
-                    <div id="track-result" class="hidden mt-6 p-5 bg-slate-950 rounded-xl border border-slate-800 space-y-4">
-                        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-800 pb-3">
-                            <div>
-                                <span id="tr-code" class="text-lg font-bold text-amber-400"></span>
-                                <span id="tr-vehicle" class="ml-2 text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300"></span>
-                            </div>
-                            <span id="tr-status" class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold"></span>
-                        </div>
-                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs text-slate-300">
-                            <div><span class="text-slate-500 block">Applicant</span><span id="tr-name" class="font-medium"></span></div>
-                            <div><span class="text-slate-500 block">Challan Amount</span><span id="tr-amount" class="font-medium"></span></div>
-                            <div><span class="text-slate-500 block">Assigned Advocate</span><span id="tr-lawyer" class="font-medium"></span></div>
-                        </div>
-                        <div id="tr-timeline" class="space-y-2 pt-2"></div>
+        <!-- TAB 3: MY DASHBOARD -->
+        <section id="tab-dashboard" class="tab-panel">
+            <div class="card">
+                <h2 style="margin-top: 0; font-size: 20px;">My Citizen Dashboard</h2>
+                <p style="color: #475569; font-size: 14px;">Log in with your registered mobile number and 4-digit PIN to view all your submitted challans.</p>
+                <div class="form-grid" style="max-width: 500px;">
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" id="dash-phone" placeholder="98XXXXXXXX">
+                    </div>
+                    <div class="form-group">
+                        <label>4-Digit PIN</label>
+                        <input type="password" id="dash-pin" placeholder="••••">
                     </div>
                 </div>
-            </section>
+                <button onclick="loadCitizenDash()" class="btn-primary">Load My Cases</button>
+                <div id="dash-output" style="margin-top: 20px;"></div>
+            </div>
+        </section>
 
-            <!-- LEGAL ASSISTANT CHATBOT -->
-            <section id="chat-section" class="border-t border-slate-800/80 pt-12 pb-12">
-                <div class="max-w-3xl mx-auto bg-slate-900/70 border border-slate-800 p-6 sm:p-8 rounded-2xl shadow-xl">
-                    <h2 class="text-2xl font-bold mb-2 text-amber-400">NyayaChallan Legal Assistant</h2>
-                    <p class="text-slate-400 text-sm mb-4">Ask questions in English, Hindi, or Hinglish about Lok Adalat, compounding, fees, or documents.</p>
-                    <div id="chat-box" class="h-56 overflow-y-auto p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-3 mb-4 text-sm">
-                        <div class="bg-slate-900 border border-slate-800 p-3 rounded-xl text-slate-300 max-w-md">
-                            Namaste! Ask me about challan fees, Lok Adalat dates, Vakalatnama, or court appearance.
-                        </div>
+        <!-- TAB 4: ADVOCATE / LAWYER PORTAL -->
+        <section id="tab-lawyer" class="tab-panel">
+            <div class="card">
+                <h2 style="margin-top: 0; font-size: 20px;">Advocate / Lawyer Portal</h2>
+                <div class="form-grid" style="max-width: 500px;">
+                    <div class="form-group">
+                        <label>Advocate ID</label>
+                        <input type="text" id="law-id" placeholder="DEMO-ADV-01">
                     </div>
-                    <form onsubmit="sendChat(event)" class="flex gap-3">
-                        <input type="text" id="chat-input" required placeholder="e.g. Lok Adalat mein court jana padega kya?" class="flex-1 px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
-                        <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm transition">Ask</button>
-                    </form>
+                    <div class="form-group">
+                        <label>Advocate PIN</label>
+                        <input type="password" id="law-pin" placeholder="2468">
+                    </div>
                 </div>
-            </section>
-        </main>
+                <button onclick="loadLawyerCases()" class="btn-primary">View Assigned Cases</button>
+                <div id="lawyer-output" style="margin-top: 20px;"></div>
+            </div>
+        </section>
+
+        <!-- TAB 5: ADMIN DASHBOARD -->
+        <section id="tab-admin" class="tab-panel">
+            <div class="card">
+                <h2 style="margin-top: 0; font-size: 20px;">Admin Dashboard</h2>
+                <div style="display: flex; gap: 10px; max-width: 360px; margin-bottom: 16px;">
+                    <input type="password" id="admin-pin-input" placeholder="Admin PIN (1234)">
+                    <button onclick="loadAdminCases()" class="btn-primary">Open</button>
+                </div>
+                <div id="admin-output"></div>
+            </div>
+        </section>
     </div>
 
-    <!-- GLASSMORPHISM AUTH MODAL OVERLAY (Background blurs seamlessly) -->
-    <div id="auth-modal" onclick="handleBackdropClick(event)" class="fixed inset-0 z-50 flex items-center justify-center p-4 modal-blur-bg hidden">
-        <div id="modal-container" class="bg-slate-900/95 border border-slate-700/80 p-8 rounded-2xl shadow-2xl w-full max-w-md text-slate-100 relative transform transition-all scale-95 opacity-0 duration-200">
-            
-            <button onclick="closeAuthModal()" aria-label="Close" class="absolute top-4 right-4 text-slate-400 hover:text-white text-2xl font-bold leading-none focus:outline-none">&times;</button>
+    <!-- BACKGROUND BLUR MODAL FOR LOGIN / SIGNUP -->
+    <div id="auth-modal" class="modal-overlay" onclick="if(event.target===this) closeAuthModal()">
+        <div class="modal-box">
+            <button onclick="closeAuthModal()" style="position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: #64748B;">&times;</button>
+            <h3 id="auth-modal-title" style="margin: 0 0 6px 0; font-size: 20px; color: #0F172A;">Sign In</h3>
+            <p id="auth-modal-sub" style="margin: 0 0 18px 0; font-size: 13px; color: #64748B;">Access your NyayaChallan portal</p>
 
-            <div class="text-center mb-6">
-                <h2 id="modal-title" class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-400">Welcome Back</h2>
-                <p id="modal-subtitle" class="text-xs text-slate-400 mt-1">Sign in to access your NyayaChallan account</p>
-            </div>
+            <div id="modal-alert" class="alert"></div>
 
-            <div id="auth-msg" class="hidden mb-4 p-3 rounded-xl text-xs text-center font-medium"></div>
-
-            <form id="modal-form" class="space-y-4">
-                <div id="modal-name-group" class="hidden">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Full Name</label>
-                    <input type="text" id="m-name" placeholder="Rishabh Choudhary" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
+            <form id="modal-auth-form">
+                <div id="m-name-wrap" class="form-group" style="display: none;">
+                    <label>Full Name</label>
+                    <input type="text" id="m-name" placeholder="Rishabh Choudhary">
                 </div>
-
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Email Address</label>
-                    <input type="email" id="m-email" required placeholder="name@example.com" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="m-email" required placeholder="name@example.com">
                 </div>
-
-                <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Password</label>
-                    <input type="password" id="m-password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="m-pass" required placeholder="••••••••">
                 </div>
-
-                <div id="modal-role-group" class="hidden">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-300 mb-1">Account Role</label>
-                    <select id="m-role" onchange="checkModalRole()" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-slate-800 focus:outline-none focus:border-amber-500 text-sm">
-                        <option value="user">Citizen / Vehicle Owner</option>
-                        <option value="advocate">Advocate / Legal Counsel</option>
+                <div id="m-role-wrap" class="form-group" style="display: none;">
+                    <label>Role</label>
+                    <select id="m-role" onchange="document.getElementById('m-bar-wrap').style.display = this.value==='advocate'?'block':'none'">
+                        <option value="user">Citizen</option>
+                        <option value="advocate">Advocate</option>
                     </select>
                 </div>
-
-                <div id="modal-bar-group" class="hidden">
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1">Bar Council Enrollment ID</label>
-                    <input type="text" id="m-bar" placeholder="e.g. UP/1234/2024" class="w-full px-4 py-2.5 bg-slate-950 rounded-xl border border-amber-500/40 focus:outline-none focus:border-amber-400 text-sm">
+                <div id="m-bar-wrap" class="form-group" style="display: none;">
+                    <label>Bar Council ID (Optional)</label>
+                    <input type="text" id="m-bar" placeholder="UP/1234/2024">
                 </div>
-
-                <button type="submit" id="modal-submit-btn" class="w-full bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold py-2.5 rounded-xl transition shadow-lg shadow-orange-600/20 text-sm mt-2">
-                    Sign In
-                </button>
+                <button type="submit" id="m-submit-btn" class="btn-primary" style="width: 100%; margin-top: 6px;">Sign In</button>
             </form>
 
-            <div class="mt-6 text-center text-xs text-slate-400">
-                <span id="modal-toggle-txt">New to NyayaChallan?</span>
-                <button type="button" onclick="toggleAuthMode()" id="modal-toggle-btn" class="text-amber-400 hover:text-amber-300 font-semibold ml-1 underline focus:outline-none">Create an account</button>
-            </div>
+            <p style="margin: 16px 0 0 0; font-size: 13px; text-align: center; color: #475569;">
+                <span id="m-switch-text">Don't have an account?</span>
+                <a href="#" onclick="toggleModalMode(event)" id="m-switch-link" style="color: #EA580C; font-weight: bold; text-decoration: none;">Sign Up</a>
+            </p>
         </div>
     </div>
 
-    <script>
-        let isSignupMode = false;
+    <!-- Floating Legal Assistant Chat -->
+    <button class="chat-fab" onclick="document.getElementById('chat-popup').classList.toggle('open')">Ask a question</button>
+    <div id="chat-popup" class="chat-popup">
+        <div style="background: #0F172A; color: white; padding: 12px 16px; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between;">
+            <span>NyayaChallan Assistant</span>
+            <span style="cursor: pointer;" onclick="document.getElementById('chat-popup').classList.remove('open')">&times;</span>
+        </div>
+        <div id="chat-messages" style="height: 220px; overflow-y: auto; padding: 12px; font-size: 13px; background: #F8FAFC;">
+            <div style="margin-bottom: 8px; color: #334155;">Hello! Ask about fees, Lok Adalat, or court appearance.</div>
+        </div>
+        <form onsubmit="sendChatMsg(event)" style="display: flex; border-top: 1px solid #CBD5E1;">
+            <input type="text" id="chat-msg-input" required placeholder="Type your question..." style="border: none; border-radius: 0;">
+            <button type="submit" class="btn-primary" style="border-radius: 0;">Send</button>
+        </form>
+    </div>
 
-        function openAuthModal(signup = false) {
-            isSignupMode = signup;
-            updateModalUI();
-            const modal = document.getElementById('auth-modal');
-            const container = document.getElementById('modal-container');
-            const wrapper = document.getElementById('main-wrapper');
-            document.getElementById('auth-msg').classList.add('hidden');
-            modal.classList.remove('hidden');
-            wrapper.classList.add('blurred');
-            setTimeout(() => {
-                container.classList.remove('scale-95', 'opacity-0');
-                container.classList.add('scale-100', 'opacity-100');
-            }, 10);
+    <script>
+        let signupMode = false;
+
+        function openAuthModal() {
+            document.getElementById('auth-modal').classList.add('open');
+            document.getElementById('main-container').classList.add('blurred');
         }
 
         function closeAuthModal() {
-            const modal = document.getElementById('auth-modal');
-            const container = document.getElementById('modal-container');
-            const wrapper = document.getElementById('main-wrapper');
-            container.classList.remove('scale-100', 'opacity-100');
-            container.classList.add('scale-95', 'opacity-0');
-            wrapper.classList.remove('blurred');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-            }, 200);
+            document.getElementById('auth-modal').classList.remove('open');
+            document.getElementById('main-container').classList.remove('blurred');
         }
 
-        function handleBackdropClick(e) {
-            if (e.target.id === 'auth-modal') {
-                closeAuthModal();
-            }
-        }
-
-        function checkModalRole() {
-            const role = document.getElementById('m-role').value;
-            const barGroup = document.getElementById('modal-bar-group');
-            if (isSignupMode && role === 'advocate') {
-                barGroup.classList.remove('hidden');
-            } else {
-                barGroup.classList.add('hidden');
-            }
-        }
-
-        function updateModalUI() {
-            const title = document.getElementById('modal-title');
-            const subtitle = document.getElementById('modal-subtitle');
-            const nameGroup = document.getElementById('modal-name-group');
-            const nameInput = document.getElementById('m-name');
-            const roleGroup = document.getElementById('modal-role-group');
-            const submitBtn = document.getElementById('modal-submit-btn');
-            const toggleTxt = document.getElementById('modal-toggle-txt');
-            const toggleBtn = document.getElementById('modal-toggle-btn');
-
-            if (isSignupMode) {
-                title.innerText = "Create Account";
-                subtitle.innerText = "Register as Citizen or Verified Advocate";
-                nameGroup.classList.remove('hidden');
-                nameInput.required = true;
-                roleGroup.classList.remove('hidden');
-                submitBtn.innerText = "Create Account";
-                toggleTxt.innerText = "Already have an account?";
-                toggleBtn.innerText = "Sign In";
-            } else {
-                title.innerText = "Welcome Back";
-                subtitle.innerText = "Sign in to access your NyayaChallan account";
-                nameGroup.classList.add('hidden');
-                nameInput.required = false;
-                roleGroup.classList.add('hidden');
-                document.getElementById('modal-bar-group').classList.add('hidden');
-                submitBtn.innerText = "Sign In";
-                toggleTxt.innerText = "New to NyayaChallan?";
-                toggleBtn.innerText = "Create an account";
-            }
-            checkModalRole();
-        }
-
-        function toggleAuthMode() {
-            isSignupMode = !isSignupMode;
-            document.getElementById('auth-msg').classList.add('hidden');
-            updateModalUI();
-        }
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const token = localStorage.getItem('nyaya_token');
-            const name = localStorage.getItem('nyaya_name');
-            const role = localStorage.getItem('nyaya_role');
-
-            if (token && name) {
-                document.getElementById('auth-buttons').classList.add('hidden');
-                document.getElementById('user-info').classList.remove('hidden');
-                document.getElementById('display-name').innerText = name;
-                document.getElementById('display-role').innerText = role === 'advocate' ? 'Advocate' : 'Citizen';
-                document.getElementById('c-name').value = name;
-
-                document.getElementById('nav-dashboard-link').classList.remove('hidden');
-                document.getElementById('dashboard-section').classList.remove('hidden');
-                document.getElementById('dash-heading').innerText = role === 'advocate' ? 'Advocate Legal Portal' : 'Citizen Case Dashboard';
-                document.getElementById('dash-subheading').innerText = role === 'advocate'
-                    ? 'Review submitted challans and update legal status.'
-                    : 'Track your submitted challans and court status.';
-                loadDashboardCases();
-            }
-        });
-
-        function logout() {
-            localStorage.clear();
-            window.location.reload();
-        }
-
-        document.getElementById('modal-form').addEventListener('submit', async function(e) {
+        function toggleModalMode(e) {
             e.preventDefault();
-            const email = document.getElementById('m-email').value;
-            const password = document.getElementById('m-password').value;
-            const role = document.getElementById('m-role').value;
-            const name = document.getElementById('m-name').value;
-            const bar_council_id = document.getElementById('m-bar').value;
-            const msgBox = document.getElementById('auth-msg');
+            signupMode = !signupMode;
+            document.getElementById('modal-alert').className = 'alert';
+            document.getElementById('auth-modal-title').innerText = signupMode ? 'Create Account' : 'Sign In';
+            document.getElementById('auth-modal-sub').innerText = signupMode ? 'Register on NyayaChallan' : 'Access your NyayaChallan portal';
+            document.getElementById('m-name-wrap').style.display = signupMode ? 'block' : 'none';
+            document.getElementById('m-role-wrap').style.display = signupMode ? 'block' : 'none';
+            document.getElementById('m-bar-wrap').style.display = (signupMode && document.getElementById('m-role').value === 'advocate') ? 'block' : 'none';
+            document.getElementById('m-submit-btn').innerText = signupMode ? 'Create Account' : 'Sign In';
+            document.getElementById('m-switch-text').innerText = signupMode ? 'Already have an account?' : "Don't have an account?";
+            document.getElementById('m-switch-link').innerText = signupMode ? 'Sign In' : 'Sign Up';
+        }
 
-            msgBox.classList.add('hidden');
-
-            const endpoint = isSignupMode ? '/api/signup' : '/api/login';
-            const payload = isSignupMode ? { name, email, password, role, bar_council_id } : { email, password };
+        document.getElementById('modal-auth-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('modal-alert');
+            alertBox.className = 'alert';
+            const url = signupMode ? '/api/signup' : '/api/login';
+            const body = signupMode ? {
+                name: document.getElementById('m-name').value,
+                email: document.getElementById('m-email').value,
+                password: document.getElementById('m-pass').value,
+                role: document.getElementById('m-role').value,
+                bar_council_id: document.getElementById('m-bar').value
+            } : {
+                email: document.getElementById('m-email').value,
+                password: document.getElementById('m-pass').value
+            };
 
             try {
-                const response = await fetch(endpoint, {
+                const res = await fetch(url, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
+                    body: JSON.stringify(body)
                 });
-                const data = await response.json();
-                if (!response.ok) throw new Error(data.detail || "Authentication failed!");
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Authentication error');
 
-                msgBox.className = "mb-4 p-3 rounded-xl text-xs text-center font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-                msgBox.innerText = data.message;
-                msgBox.classList.remove('hidden');
-
-                if (!isSignupMode) {
+                alertBox.className = 'alert success';
+                alertBox.innerText = data.message;
+                if (!signupMode) {
                     localStorage.setItem('nyaya_token', data.token);
-                    localStorage.setItem('nyaya_role', data.role);
                     localStorage.setItem('nyaya_name', data.name);
-                    setTimeout(() => { window.location.reload(); }, 700);
+                    localStorage.setItem('nyaya_role', data.role);
+                    setTimeout(() => { closeAuthModal(); checkHeaderAuth(); }, 700);
                 } else {
-                    setTimeout(() => { toggleAuthMode(); }, 1000);
+                    setTimeout(() => { toggleModalMode(new Event('click')); }, 900);
                 }
             } catch (err) {
-                msgBox.className = "mb-4 p-3 rounded-xl text-xs text-center font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30";
-                msgBox.innerText = err.message;
-                msgBox.classList.remove('hidden');
-            }
-        });
-
-        // Fee Calculator Preview
-        function updateFeePreview() {
-            const amt = parseFloat(document.getElementById('c-amount').value);
-            const label = document.getElementById('fee-preview');
-            if (!amt || amt <= 0) {
-                label.innerText = "Service Fee: Enter amount to calculate";
-                return;
-            }
-            let fee = 1999;
-            if (amt <= 1000) fee = 299;
-            else if (amt <= 2500) fee = 499;
-            else if (amt <= 5000) fee = 799;
-            else if (amt <= 10000) fee = 1199;
-            label.innerText = `NyayaChallan Service Fee: ₹${fee} (Fine paid separately)`;
-        }
-
-        // OCR Auto-fill
-        async function runOCR() {
-            const fileInput = document.getElementById('challan_file');
-            const status = document.getElementById('ocr-status');
-            if (!fileInput.files.length) {
-                status.innerText = "Please select a challan file first.";
-                return;
-            }
-            status.innerText = "Reading document via OCR...";
-            const formData = new FormData();
-            formData.append('challan_file', fileInput.files[0]);
-
-            try {
-                const res = await fetch('/api/ocr', { method: 'POST', body: formData });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || "OCR failed");
-                if (data.fields.vehicle_number) document.getElementById('c-vehicle').value = data.fields.vehicle_number;
-                if (data.fields.challan_number) document.getElementById('c-challan-no').value = data.fields.challan_number;
-                if (data.fields.original_amount) {
-                    document.getElementById('c-amount').value = data.fields.original_amount;
-                    updateFeePreview();
-                }
-                status.innerText = Object.keys(data.fields).length
-                    ? "Auto-filled detected fields! Please verify before submitting."
-                    : "Could not detect text clearly; please fill fields manually.";
-            } catch (err) {
-                status.innerText = err.message;
-            }
-        }
-
-        // Submit Challan Form
-        document.getElementById('challan-form').addEventListener('submit', async function(e) {
-            e.preventDefault();
-            const alertBox = document.getElementById('submit-alert');
-            const btn = document.getElementById('challan-submit-btn');
-            alertBox.classList.add('hidden');
-            btn.disabled = true;
-            btn.innerText = "Submitting...";
-
-            const formData = new FormData();
-            formData.append('name', document.getElementById('c-name').value);
-            formData.append('phone', document.getElementById('c-phone').value);
-            formData.append('vehicle_no', document.getElementById('c-vehicle').value);
-            formData.append('challan_no', document.getElementById('c-challan-no').value);
-            formData.append('original_amount', document.getElementById('c-amount').value);
-            formData.append('utr_number', document.getElementById('c-utr').value);
-            formData.append('challan_file', document.getElementById('challan_file').files[0]);
-
-            try {
-                const res = await fetch('/api/submit', { method: 'POST', body: formData });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || "Submission failed");
-
-                alertBox.className = "mb-6 p-4 rounded-xl text-sm font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
-                alertBox.innerHTML = `Application Submitted! Your Tracking Code is <strong class="text-white underline">${data.tracking_code}</strong> (Service Fee: ₹${data.service_fee}).`;
-                alertBox.classList.remove('hidden');
-                document.getElementById('track-input').value = data.tracking_code;
-                e.target.reset();
-                if (localStorage.getItem('nyaya_token')) loadDashboardCases();
-            } catch (err) {
-                alertBox.className = "mb-6 p-4 rounded-xl text-sm font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30";
+                alertBox.className = 'alert error';
                 alertBox.innerText = err.message;
-                alertBox.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.innerText = "Submit Application & Generate Tracking ID";
             }
         });
 
-        // Track Challan
-        async function trackChallan() {
-            const code = document.getElementById('track-input').value.trim();
-            const errBox = document.getElementById('track-error');
-            const resBox = document.getElementById('track-result');
-            errBox.classList.add('hidden');
-            resBox.classList.add('hidden');
+        function checkHeaderAuth() {
+            const name = localStorage.getItem('nyaya_name');
+            if (name) {
+                document.getElementById('logged-out-controls').style.display = 'none';
+                document.getElementById('logged-in-controls').style.display = 'flex';
+                document.getElementById('header-user-name').innerText = name;
+            }
+        }
+        function logoutUser() { localStorage.clear(); location.reload(); }
+        checkHeaderAuth();
 
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            el.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        function updateFeeCalc() {
+            const amt = parseFloat(document.getElementById('f-amount').value) || 0;
+            let fee = 0;
+            if (amt > 0) {
+                if (amt <= 1000) fee = 299;
+                else if (amt <= 2500) fee = 499;
+                else if (amt <= 5000) fee = 799;
+                else if (amt <= 10000) fee = 1199;
+                else fee = 1999;
+            }
+            document.getElementById('calc-challan').innerText = '₹' + amt.toLocaleString();
+            document.getElementById('calc-fee').innerText = '₹' + fee.toLocaleString();
+        }
+
+        async function autoOCR() {
+            const file = document.getElementById('f-file').files[0];
+            if (!file) return;
+            const msg = document.getElementById('ocr-msg');
+            msg.innerText = 'Scanning document...';
+            const fd = new FormData();
+            fd.append('challan_file', file);
+            try {
+                const res = await fetch('/api/ocr', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (res.ok && data.fields) {
+                    if (data.fields.vehicle_number) document.getElementById('f-vehicle').value = data.fields.vehicle_number;
+                    if (data.fields.challan_number) document.getElementById('f-challan').value = data.fields.challan_number;
+                    if (data.fields.original_amount) { document.getElementById('f-amount').value = data.fields.original_amount; updateFeeCalc(); }
+                    msg.innerText = Object.keys(data.fields).length ? 'Fields auto-filled from document.' : 'Please fill details manually.';
+                }
+            } catch (e) { msg.innerText = ''; }
+        }
+
+        document.getElementById('submit-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const alertBox = document.getElementById('apply-alert');
+            alertBox.className = 'alert';
+            const fd = new FormData();
+            fd.append('name', document.getElementById('f-name').value);
+            fd.append('phone', document.getElementById('f-phone').value);
+            fd.append('vehicle_no', document.getElementById('f-vehicle').value);
+            fd.append('challan_no', document.getElementById('f-challan').value);
+            fd.append('original_amount', document.getElementById('f-amount').value);
+            fd.append('utr_number', document.getElementById('f-utr').value);
+            fd.append('challan_file', document.getElementById('f-file').files[0]);
+
+            try {
+                const res = await fetch('/api/submit', { method: 'POST', body: fd });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'Submission failed');
+                alertBox.className = 'alert success';
+                alertBox.innerHTML = `Application submitted! Your tracking code is <strong>${data.tracking_code}</strong> (Service Fee: ₹${data.service_fee}).`;
+                e.target.reset();
+                updateFeeCalc();
+            } catch (err) {
+                alertBox.className = 'alert error';
+                alertBox.innerText = err.message;
+            }
+        });
+
+        async function fetchTrack() {
+            const code = document.getElementById('track-code-input').value.trim();
+            const alertBox = document.getElementById('track-alert');
+            const out = document.getElementById('track-output');
+            alertBox.className = 'alert';
+            out.style.display = 'none';
             if (!code) return;
             try {
-                const res = await fetch(`/api/track/${encodeURIComponent(code)}`);
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || "Case not found");
-
-                document.getElementById('tr-code').innerText = data.tracking_code;
-                document.getElementById('tr-vehicle').innerText = data.vehicle_number;
-                document.getElementById('tr-status').innerText = data.status_label;
-                document.getElementById('tr-name').innerText = data.user_name;
-                document.getElementById('tr-amount').innerText = `₹${data.original_amount}`;
-                document.getElementById('tr-lawyer').innerText = data.assigned_lawyer || "Pending Assignment";
-
-                const timeline = document.getElementById('tr-timeline');
-                timeline.innerHTML = data.timeline.map(step => `
-                    <div class="flex items-center justify-between text-xs p-2 rounded-lg ${step.state === 'done' ? 'bg-emerald-500/10 text-emerald-300' : step.state === 'current' ? 'bg-amber-500/15 text-amber-300 border border-amber-500/30' : 'bg-slate-900 text-slate-500'}">
-                        <span class="font-semibold">${step.label}</span>
-                        <span>${step.state.toUpperCase()}</span>
-                    </div>
-                `).join('');
-
-                resBox.classList.remove('hidden');
+                const res = await fetch('/api/track/' + encodeURIComponent(code));
+                const d = await res.json();
+                if (!res.ok) throw new Error(d.detail || 'Not found');
+                out.innerHTML = `
+                    <p><strong>Tracking Code:</strong> ${d.tracking_code} | <strong>Status:</strong> ${d.status_label}</p>
+                    <p><strong>Vehicle:</strong> ${d.vehicle_number} | <strong>Amount:</strong> ₹${d.original_amount} | <strong>Advocate:</strong> ${d.assigned_lawyer || 'Not assigned yet'}</p>
+                    ${d.receipt_url ? `<p><a href="${d.receipt_url}" style="color:#EA580C;font-weight:bold;">Download Service Receipt</a></p>` : ''}
+                `;
+                out.style.display = 'block';
             } catch (err) {
-                errBox.innerText = err.message;
-                errBox.classList.remove('hidden');
+                alertBox.className = 'alert error';
+                alertBox.innerText = err.message;
             }
         }
 
-        // Load Dashboard Cases (Role-aware)
-        async function loadDashboardCases() {
-            const container = document.getElementById('dashboard-content');
-            const role = localStorage.getItem('nyaya_role');
-            const name = localStorage.getItem('nyaya_name');
-            try {
-                const res = await fetch('/api/challans');
-                const cases = await res.json();
-                if (!cases.length) {
-                    container.innerHTML = `<p class="text-sm text-slate-400">No challan cases submitted yet.</p>`;
-                    return;
-                }
-                container.innerHTML = cases.map(c => `
-                    <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="font-bold text-amber-400">${c.tracking_code}</span>
-                                <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300">${c.vehicle_number}</span>
-                                <span class="text-xs px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">${c.status_label}</span>
-                            </div>
-                            <p class="text-xs text-slate-400 mt-1">Applicant: ${c.user_name} • Challan: ${c.challan_number} • Fine: ₹${c.original_amount}</p>
-                        </div>
-                        ${role === 'advocate' ? `
-                            <div class="flex items-center gap-2">
-                                <select id="status-sel-${c.id}" class="bg-slate-900 border border-slate-700 text-xs rounded-lg px-2 py-1.5 text-slate-200">
-                                    <option value="DOCUMENT_VERIFIED" ${c.status === 'DOCUMENT_VERIFIED' ? 'selected' : ''}>Document Verified</option>
-                                    <option value="LAWYER_ASSIGNED" ${c.status === 'LAWYER_ASSIGNED' ? 'selected' : ''}>Accept Case</option>
-                                    <option value="IN_COURT" ${c.status === 'IN_COURT' ? 'selected' : ''}>In Court</option>
-                                    <option value="RESOLVED" ${c.status === 'RESOLVED' ? 'selected' : ''}>Resolved</option>
-                                </select>
-                                <button onclick="advocateUpdate(${c.id}, '${name}')" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-lg transition">Update</button>
-                            </div>
-                        ` : `
-                            <button onclick="document.getElementById('track-input').value='${c.tracking_code}'; trackChallan(); location.href='#track-section';" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg transition">View Timeline</button>
-                        `}
-                    </div>
-                `).join('');
-            } catch (err) {
-                container.innerHTML = `<p class="text-sm text-rose-400">Failed to load cases.</p>`;
-            }
+        async function loadCitizenDash() {
+            const phone = document.getElementById('dash-phone').value;
+            const pin = document.getElementById('dash-pin').value;
+            const out = document.getElementById('dash-output');
+            const res = await fetch('/api/user/dashboard', { headers: { 'x-user-phone': phone, 'x-user-pin': pin } });
+            const d = await res.json();
+            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${d.detail}</p>`; return; }
+            out.innerHTML = d.challans.map(c => `<div class="card" style="padding:14px;"><strong>${c.tracking_code}</strong> — ${c.vehicle_number} — ${c.status_label}</div>`).join('') || '<p>No cases found.</p>';
         }
 
-        async function advocateUpdate(id, lawyerName) {
-            const status = document.getElementById(`status-sel-${id}`).value;
-            await fetch(`/api/advocate/challans/${id}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ status, assigned_lawyer: lawyerName })
-            });
-            loadDashboardCases();
+        async function loadLawyerCases() {
+            const id = document.getElementById('law-id').value;
+            const pin = document.getElementById('law-pin').value;
+            const out = document.getElementById('lawyer-output');
+            const res = await fetch('/api/lawyer/challans', { headers: { 'x-lawyer-id': id, 'x-lawyer-pin': pin } });
+            const d = await res.json();
+            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${d.detail}</p>`; return; }
+            out.innerHTML = d.map(c => `<div class="card" style="padding:14px;"><strong>${c.tracking_code}</strong> — ${c.user_name} (${c.vehicle_number}) — ${c.status}</div>`).join('') || '<p>No cases assigned.</p>';
         }
 
-        // Legal Chatbot
-        async function sendChat(e) {
+        async function loadAdminCases() {
+            const pin = document.getElementById('admin-pin-input').value;
+            const out = document.getElementById('admin-output');
+            const res = await fetch('/api/admin/challans', { headers: { 'x-admin-pin': pin } });
+            const d = await res.json();
+            if (!res.ok) { out.innerHTML = `<p style="color:#991B1B;">${d.detail}</p>`; return; }
+            out.innerHTML = d.map(c => `<div class="card" style="padding:14px;"><strong>${c.tracking_code}</strong> — ${c.user_name} (${c.vehicle_number}) — ₹${c.original_amount} — Status: ${c.status}</div>`).join('') || '<p>No records yet.</p>';
+        }
+
+        async function sendChatMsg(e) {
             e.preventDefault();
-            const input = document.getElementById('chat-input');
-            const box = document.getElementById('chat-box');
-            const msg = input.value.trim();
+            const inp = document.getElementById('chat-msg-input');
+            const box = document.getElementById('chat-messages');
+            const msg = inp.value.trim();
             if (!msg) return;
-
-            box.innerHTML += `<div class="ml-auto bg-amber-500/20 border border-amber-500/30 p-3 rounded-xl text-amber-100 max-w-md text-right">${msg}</div>`;
-            input.value = "";
-            box.scrollTop = box.scrollHeight;
-
+            box.innerHTML += `<div style="margin-bottom:8px;text-align:right;font-weight:bold;">${msg}</div>`;
+            inp.value = '';
             const res = await fetch('/api/chat', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ message: msg, lang: 'en' })
+                body: JSON.stringify({ message: msg, lang: document.getElementById('lang-select').value })
             });
-            const data = await res.json();
-            box.innerHTML += `<div class="bg-slate-900 border border-slate-800 p-3 rounded-xl text-slate-300 max-w-md">${data.reply}</div>`;
+            const d = await res.json();
+            box.innerHTML += `<div style="margin-bottom:8px;color:#0F172A;background:#E2E8F0;padding:8px;border-radius:6px;">${d.reply}</div>`;
             box.scrollTop = box.scrollHeight;
         }
     </script>
