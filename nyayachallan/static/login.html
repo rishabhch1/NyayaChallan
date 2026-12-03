@@ -1,79 +1,153 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - NyayaChallan</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <title>NyayaChallan - Login & Signup</title>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-900 text-white flex items-center justify-center min-h-screen">
 
     <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md border border-gray-700">
-        <div class="text-center mb-6">
-            <h1 class="text-3xl font-bold text-blue-400">⚖️ NyayaChallan</h1>
-            <p class="text-gray-400 text-sm mt-1">Sign in to access your portal</p>
-        </div>
+        <h2 id="form-title" class="text-3xl font-bold text-center mb-6 text-indigo-400">NyayaChallan Login</h2>
 
-        <!-- Login Form -->
-        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Email Address</label>
-                <input type="email" id="email" required 
-                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white"
-                    placeholder="admin@nyaya.com">
+        <!-- Error / Success Message Box -->
+        <div id="message-box" class="hidden mb-4 p-3 rounded text-sm text-center"></div>
+
+        <form id="auth-form" class="space-y-4">
+            <!-- Name (Only for Signup) -->
+            <div id="name-field" class="hidden">
+                <label class="block text-sm font-medium mb-1">Full Name</label>
+                <input type="text" id="name" class="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:border-indigo-500">
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-gray-300 mb-1">Password</label>
-                <input type="password" id="password" required 
-                    class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:border-blue-500 text-white"
-                    placeholder="••••••••">
+                <label class="block text-sm font-medium mb-1">Email Address</label>
+                <input type="email" id="email" required class="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:border-indigo-500">
             </div>
 
-            <button type="submit" 
-                class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition duration-200">
-                Sign In
-            </button>
+            <div>
+                <label class="block text-sm font-medium mb-1">Password</label>
+                <input type="password" id="password" required class="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <!-- Role Selection -->
+            <div>
+                <label class="block text-sm font-medium mb-1">Select Role</label>
+                <select id="role" onchange="toggleBarCouncil()" class="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:border-indigo-500">
+                    <option value="user">Citizen (User)</option>
+                    <option value="advocate">Advocate</option>
+                </select>
+            </div>
+
+            <!-- Bar Council ID (Only visible if Advocate is selected) -->
+            <div id="bar-council-field" class="hidden">
+                <label class="block text-sm font-medium mb-1">Bar Council Enrollment ID</label>
+                <input type="text" id="bar_council_id" class="w-full px-4 py-2 bg-gray-700 rounded border border-gray-600 focus:outline-none focus:border-indigo-500" placeholder="e.g. UP/1234/2024">
+            </div>
+
+            <button type="submit" id="submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 font-semibold py-2 rounded transition duration-200">Login</button>
         </form>
 
-        <div id="errorMsg" class="mt-4 text-red-400 text-sm text-center hidden"></div>
-
-        <div class="mt-6 text-center text-gray-400 text-xs">
-            <p>Demo Credentials: <span class="text-blue-300">admin@nyaya.com</span> / <span class="text-blue-300">password123</span></p>
+        <!-- Toggle between Login and Signup -->
+        <div class="mt-6 text-center text-sm">
+            <span id="toggle-text">Don't have an account?</span> 
+            <button onclick="toggleMode()" class="text-indigo-400 hover:underline font-medium ml-1">Sign Up</button>
         </div>
     </div>
 
     <script>
-        async function handleLogin(event) {
-            event.preventDefault();
+        let isSignup = false;
+
+        function toggleBarCouncil() {
+            const role = document.getElementById('role').value;
+            const barField = document.getElementById('bar-council-field');
+            if (isSignup && role === 'advocate') {
+                barField.classList.remove('hidden');
+            } else {
+                barField.classList.add('hidden');
+            }
+        }
+
+        function toggleMode() {
+            isSignup = !isSignup;
+            const title = document.getElementById('form-title');
+            const nameField = document.getElementById('name-field');
+            const submitBtn = document.getElementById('submit-btn');
+            const toggleText = document.getElementById('toggle-text');
+            const toggleBtn = document.querySelector('button[onclick="toggleMode()"]');
+            
+            if (isSignup) {
+                title.innerText = "NyayaChallan Register";
+                nameField.classList.remove('hidden');
+                submitBtn.innerText = "Sign Up";
+                toggleText.innerText = "Already have an account?";
+                toggleBtn.innerText = "Login";
+            } else {
+                title.innerText = "NyayaChallan Login";
+                nameField.classList.add('hidden');
+                document.getElementById('bar-council-field').classList.add('hidden');
+                submitBtn.innerText = "Login";
+                toggleText.innerText = "Don't have an account?";
+                toggleBtn.innerText = "Sign Up";
+            }
+            toggleBarCouncil();
+        }
+
+        document.getElementById('auth-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
-            const errorDiv = document.getElementById('errorMsg');
+            const role = document.getElementById('role').value;
+            const name = document.getElementById('name').value;
+            const bar_council_id = document.getElementById('bar_council_id').value;
+            const msgBox = document.getElementById('message-box');
+
+            msgBox.classList.add('hidden');
+
+            const endpoint = isSignup ? '/api/signup' : '/api/login';
+            const payload = isSignup ? { name, email, password, role, bar_council_id } : { email, password };
 
             try {
-                const response = await fetch('/api/login', {
+                const response = await fetch(endpoint, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ email, password })
+                    body: JSON.stringify(payload)
                 });
 
                 const data = await response.json();
 
-                if (response.ok && data.success) {
-                    // Token save karein localStorage mein
-                    localStorage.setItem("nyaya_token", data.token);
-                    // Main form page par redirect kar dein
-                    window.location.href = "/index.html";
-                } else {
-                    errorDiv.textContent = data.detail || "Invalid email or password";
-                    errorDiv.classList.remove('hidden');
+                if (!response.ok) {
+                    throw new Error(data.detail || "Something went wrong!");
                 }
+
+                msgBox.className = "mb-4 p-3 rounded text-sm text-center bg-green-600 text-white";
+                msgBox.innerText = data.message;
+                msgBox.classList.remove('hidden');
+
+                if (!isSignup) {
+                    // Save token and role in localStorage
+                    localStorage.setItem('nyaya_token', data.token);
+                    localStorage.setItem('nyaya_role', data.role);
+                    localStorage.setItem('nyaya_name', data.name);
+
+                    setTimeout(() => {
+                        if (data.role === 'advocate') {
+                            window.location.href = '/'; // Aage advocate dashboard par bhej sakte hain
+                        } else {
+                            window.location.href = '/'; // User dashboard
+                        }
+                    }, 1000);
+                } else {
+                    setTimeout(() => { toggleMode(); }, 1500);
+                }
+
             } catch (err) {
-                errorDiv.textContent = "Server connection error. Please try again.";
-                errorDiv.classList.remove('hidden');
+                msgBox.className = "mb-4 p-3 rounded text-sm text-center bg-red-600 text-white";
+                msgBox.innerText = err.message;
+                msgBox.classList.remove('hidden');
             }
-        }
+        });
     </script>
 </body>
 </html>

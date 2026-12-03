@@ -10,6 +10,115 @@ import re
 import secrets
 import time
 import uuid
+from passlib.context import CryptContext
+from sqlalchemy import Column, Integer, String, create_engine
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+# Password hashing ke liye setup
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+# SQLite Database setup
+DATABASE_URL = "sqlite:///./nyaya_database.db"
+engine = create_engine(
+    DATABASE_URL, connect_args={"check_same_thread": False}
+)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+Base = declarative_base()
+
+
+# User aur Advocate ke liye Database Model
+class UserDB(Base):
+  __tablename__ = "users"
+
+  id = Column(Integer, primary_key=True, index=True)
+  name = Column(String)
+  email = Column(String, unique=True, index=True)
+  password_hash = Column(String)
+  role = Column(
+      String, default="user"
+  )  # Yahan role 'user' ya 'advocate' store hoga
+  bar_council_id = Column(
+      String, nullable=True
+  )  Sirf advocates ke liye optional ID
+
+
+# Tables ko database mein create karne ke liye
+Base.metadata.create_all(bind=engine)
+
+
+# DB Session dependency
+def get_db():
+  db = SessionLocal()
+  try:
+    yield db
+  finally:
+    db.close()
+    from fastapi import Depends, HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+
+# Pydantic Schemas for Request Validation
+class SignupRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+    role: str  # "user" ya "advocate"
+    bar_council_id: str = None  # Advocate ke liye optional ID
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+
+# 1. Signup API Route
+@app.post("/api/signup")
+def signup(data: SignupRequest, db: Session = Depends(get_db)):
+    # Check karein ki email pehle se registered toh nahi hai
+    existing_user = db.query(UserDB).filter(UserDB.email == data.email).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Email already registered!")
+
+    # Password ko secure hash mein convert karein
+    hashed_password = pwd_context.hash(data.password)
+
+    # Naya user/advocate database object banayein
+    new_user = UserDB(
+        name=data.name,
+        email=data.email,
+        password_hash=hashed_password,
+        role=data.role,
+        bar_council_id=data.bar_council_id if data.role == "advocate" else None
+    )
+
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+
+    return {"message": "Account created successfully!", "role": new_user.role}
+
+
+# 2. Login API Route
+@app.post("/api/login")
+def login(data: LoginRequest, db: Session = Depends(get_db)):
+    # Database mein email search karein
+    user = db.query(UserDB).filter(UserDB.email == data.email).first()
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid email or password!")
+
+    # Password match check karein
+    if not pwd_context.verify(data.password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Invalid email or password!")
+
+    # Successful login par token aur role return karein
+    return {
+        "message": "Login successful!",
+        "token": f"nyaya_secure_token_{user.id}",
+        "role": user.role,
+        "name": user.name
+    }
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal, Optional
