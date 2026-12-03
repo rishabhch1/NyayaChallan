@@ -17,12 +17,13 @@
         .nav-tab.active { color: #EA580C; border-bottom-color: #EA580C; }
         .tab-panel { display: none; }
         .tab-panel.active { display: block; }
-        .card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 24px; margin-bottom: 24px; }
+        .card { background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 8px; padding: 24px; margin-bottom: 24px; position: relative; }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         @media (max-width: 768px) { .form-grid, .two-col { grid-template-columns: 1fr !important; } }
         .form-group { margin-bottom: 14px; }
         label { display: block; font-size: 12px; font-weight: bold; color: #0F172A; margin-bottom: 6px; }
         input, select { width: 100%; padding: 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 14px; box-sizing: border-box; background: #FFFFFF; color: #0F172A; }
+        input:disabled, input[readonly] { background: #F1F5F9; cursor: not-allowed; color: #94A3B8; }
         button.btn-primary { background: #EA580C; color: white; border: none; padding: 11px 20px; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 14px; }
         button.btn-primary:hover { background: #C2410C; }
         button.btn-secondary { background: #F1F5F9; color: #0F172A; border: 1px solid #CBD5E1; padding: 8px 14px; font-weight: bold; border-radius: 6px; cursor: pointer; font-size: 13px; }
@@ -32,6 +33,22 @@
         .alert.error { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; display: block; }
         table { width: 100%; font-size: 13px; border-collapse: collapse; }
         th, td { border-bottom: 1px solid #E2E8F0; padding: 8px 4px; text-align: left; }
+
+        /* Login Guard Banner */
+        .login-banner {
+            background: #FFF7ED;
+            border: 1px solid #FDBA74;
+            color: #9A3412;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 14px;
+        }
 
         /* Background Blur Modal Overlay */
         .modal-overlay {
@@ -104,54 +121,52 @@
         <!-- TAB 1: APPLY FOR SETTLEMENT -->
         <section id="tab-apply" class="tab-panel active">
             <h2 style="margin-top: 0;">Apply for challan settlement</h2>
-            <p style="color: #475569; font-size: 14px; margin-bottom: 24px;">Send us your pending e-Challan. We check the document and, where the offence can be compounded, assign an advocate to take it up before the court or Lok Adalat.</p>
+            <p style="color: #475569; font-size: 14px; margin-bottom: 18px;">Send us your pending e-Challan. We check the document and, where the offence can be compounded, assign an advocate to take it up before the court or Lok Adalat.</p>
+
+            <!-- Warning Banner when Logged Out -->
+            <div id="login-required-banner" class="login-banner">
+                <span><strong>Login Required:</strong> Please sign in or create an account before typing details or submitting a challan.</span>
+                <button onclick="openAuthModal()" class="btn-primary" style="padding: 8px 16px; font-size: 13px;">Login / Sign Up</button>
+            </div>
 
             <div id="apply-alert" class="alert"></div>
 
-            <!-- Login Lock Card (Shown if user is NOT logged in) -->
-            <div id="apply-login-lock" class="card" style="text-align: center; padding: 40px; display: none;">
-                <h3 style="margin-top: 0; color: #0F172A; font-size: 18px;">Authentication Required</h3>
-                <p style="color: #475569; font-size: 14px; margin-bottom: 20px;">You must sign in or create an account before filling out challan settlement details and uploading documents.</p>
-                <button onclick="openAuthModal()" class="btn-primary">Login / Sign Up to Apply</button>
-            </div>
-
-            <!-- Actual Application Form (Shown ONLY if user IS logged in) -->
-            <div id="apply-form-container" class="two-col" style="display: none; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
-                <div class="card">
+            <div class="two-col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
+                <div class="card" onclick="guardInteraction(event)">
                     <h3 style="margin-top: 0; font-size: 16px; margin-bottom: 16px;">1. Applicant and challan details</h3>
                     <form id="submit-form">
                         <div class="form-grid">
                             <div class="form-group">
                                 <label>Full name</label>
-                                <input type="text" id="f-name" required placeholder="Full name">
+                                <input type="text" id="f-name" class="auth-locked-input" required placeholder="Login first to type...">
                             </div>
                             <div class="form-group">
                                 <label>Mobile number</label>
-                                <input type="tel" id="f-phone" required placeholder="98XXXXXXXX">
+                                <input type="tel" id="f-phone" class="auth-locked-input" required placeholder="Login first to type...">
                             </div>
                             <div class="form-group">
                                 <label>Vehicle number</label>
-                                <input type="text" id="f-vehicle" required placeholder="DL01AB1234" style="text-transform: uppercase;">
+                                <input type="text" id="f-vehicle" class="auth-locked-input" required placeholder="DL01AB1234" style="text-transform: uppercase;">
                             </div>
                             <div class="form-group">
                                 <label>Challan number</label>
-                                <input type="text" id="f-challan" required placeholder="AS PRINTED ON THE E-CHALLAN" style="text-transform: uppercase;">
+                                <input type="text" id="f-challan" class="auth-locked-input" required placeholder="AS PRINTED ON THE E-CHALLAN" style="text-transform: uppercase;">
                             </div>
                             <div class="form-group">
                                 <label>Challan amount (₹)</label>
-                                <input type="number" id="f-amount" required min="1" max="200000" placeholder="1000" oninput="updateFeeCalc()">
+                                <input type="number" id="f-amount" class="auth-locked-input" required min="1" max="200000" placeholder="1000" oninput="updateFeeCalc()">
                             </div>
                             <div class="form-group">
                                 <label>Challan copy or screenshot</label>
-                                <input type="file" id="f-file" required accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="autoOCR()">
+                                <input type="file" id="f-file" class="auth-locked-input" required accept=".pdf,.jpg,.jpeg,.png,.webp" onchange="autoOCR()">
                                 <small id="ocr-msg" style="color: #475569; font-size: 11px;"></small>
                             </div>
                         </div>
                         <div class="form-group">
                             <label>12-Digit UPI UTR Number (Service Fee Payment Reference)</label>
-                            <input type="text" id="f-utr" required maxlength="12" placeholder="12-digit UPI UTR number">
+                            <input type="text" id="f-utr" class="auth-locked-input" required maxlength="12" placeholder="12-digit UPI UTR number">
                         </div>
-                        <button type="submit" class="btn-primary">Submit Application</button>
+                        <button type="submit" id="f-submit-btn" class="btn-primary">Submit Application</button>
                     </form>
                 </div>
 
@@ -250,7 +265,7 @@
         <div class="modal-box">
             <button onclick="closeAuthModal()" style="position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 22px; cursor: pointer; color: #64748B;">&times;</button>
             <h3 id="auth-modal-title" style="margin: 0 0 6px 0; font-size: 20px; color: #0F172A;">Sign In</h3>
-            <p id="auth-modal-sub" style="margin: 0 0 18px 0; font-size: 13px; color: #64748B;">Access your NyayaChallan portal</p>
+            <p id="auth-modal-sub" style="margin: 0 0 18px 0; font-size: 13px; color: #64748B;">Login required before typing or applying</p>
 
             <div id="modal-alert" class="alert"></div>
 
@@ -302,8 +317,8 @@
         <div id="chat-messages" style="height: 220px; overflow-y: auto; padding: 12px; font-size: 13px; background: #F8FAFC;">
             <div style="margin-bottom: 8px; color: #334155;">Hello! Ask about fees, Lok Adalat, or court appearance.</div>
         </div>
-        <form onsubmit="sendChatMsg(event)" style="display: flex; border-top: 1px solid #CBD5E1;">
-            <input type="text" id="chat-msg-input" required placeholder="Type your question..." style="border: none; border-radius: 0;">
+        <form onsubmit="sendChatMsg(event)" style="display: flex; border-top: 1px solid #CBD5E1;" onclick="guardInteraction(event)">
+            <input type="text" id="chat-msg-input" class="auth-locked-input" required placeholder="Login first to type..." style="border: none; border-radius: 0;">
             <button type="submit" class="btn-primary" style="border-radius: 0;">Send</button>
         </form>
     </div>
@@ -311,13 +326,58 @@
     <script>
         let signupMode = false;
 
+        function isUserLoggedIn() {
+            return Boolean(localStorage.getItem('nyaya_token') && localStorage.getItem('nyaya_name'));
+        }
+
+        function guardInteraction(e) {
+            if (!isUserLoggedIn()) {
+                e.preventDefault();
+                e.stopPropagation();
+                openAuthModal();
+            }
+        }
+
+        function enforceInputLocks() {
+            const loggedIn = isUserLoggedIn();
+            const lockedInputs = document.querySelectorAll('.auth-locked-input');
+            const banner = document.getElementById('login-required-banner');
+
+            lockedInputs.forEach(inp => {
+                if (loggedIn) {
+                    inp.removeAttribute('disabled');
+                    inp.removeAttribute('readonly');
+                    if (inp.id === 'chat-msg-input') inp.placeholder = 'Type your question...';
+                    if (inp.id === 'f-name') inp.placeholder = 'Full name';
+                    if (inp.id === 'f-phone') inp.placeholder = '98XXXXXXXX';
+                } else {
+                    inp.setAttribute('disabled', 'true');
+                    inp.setAttribute('readonly', 'true');
+                }
+            });
+
+            if (loggedIn) {
+                banner.style.display = 'none';
+                document.getElementById('logged-out-controls').style.display = 'none';
+                document.getElementById('logged-in-controls').style.display = 'flex';
+                document.getElementById('header-user-name').innerText = localStorage.getItem('nyaya_name');
+                const nameInput = document.getElementById('f-name');
+                if (nameInput && !nameInput.value) {
+                    nameInput.value = localStorage.getItem('nyaya_name');
+                }
+            } else {
+                banner.style.display = 'flex';
+                document.getElementById('logged-out-controls').style.display = 'flex';
+                document.getElementById('logged-in-controls').style.display = 'none';
+            }
+        }
+
         function openAuthModal() {
             document.getElementById('auth-modal').classList.add('open');
             document.getElementById('main-container').classList.add('blurred');
         }
 
         function closeAuthModal() {
-            document.getElementById('auth-modal').classList.add('open'); // keeps modal if needed, or remove class:
             document.getElementById('auth-modal').classList.remove('open');
             document.getElementById('main-container').classList.remove('blurred');
         }
@@ -327,7 +387,7 @@
             signupMode = !signupMode;
             document.getElementById('modal-alert').className = 'alert';
             document.getElementById('auth-modal-title').innerText = signupMode ? 'Create Account' : 'Sign In';
-            document.getElementById('auth-modal-sub').innerText = signupMode ? 'Register on NyayaChallan' : 'Access your NyayaChallan portal';
+            document.getElementById('auth-modal-sub').innerText = signupMode ? 'Register on NyayaChallan' : 'Login required before typing or applying';
             document.getElementById('m-name-wrap').style.display = signupMode ? 'block' : 'none';
             document.getElementById('m-role-wrap').style.display = signupMode ? 'block' : 'none';
             document.getElementById('m-bar-wrap').style.display = (signupMode && document.getElementById('m-role').value === 'advocate') ? 'block' : 'none';
@@ -380,9 +440,9 @@
                     localStorage.setItem('nyaya_token', data.token);
                     localStorage.setItem('nyaya_name', data.name);
                     localStorage.setItem('nyaya_role', data.role);
-                    setTimeout(() => { closeAuthModal(); checkHeaderAuth(); }, 700);
+                    setTimeout(() => { closeAuthModal(); enforceInputLocks(); }, 600);
                 } else {
-                    setTimeout(() => { toggleModalMode(new Event('click')); }, 900);
+                    setTimeout(() => { toggleModalMode(new Event('click')); }, 800);
                 }
             } catch (err) {
                 alertBox.className = 'alert error';
@@ -390,28 +450,13 @@
             }
         });
 
-        function checkHeaderAuth() {
-            const name = localStorage.getItem('nyaya_name');
-            const token = localStorage.getItem('nyaya_token');
-            if (name && token) {
-                document.getElementById('logged-out-controls').style.display = 'none';
-                document.getElementById('logged-in-controls').style.display = 'flex';
-                document.getElementById('header-user-name').innerText = name;
-                
-                // Unlock apply form
-                document.getElementById('apply-form-container').style.display = 'grid';
-                document.getElementById('apply-login-lock').style.display = 'none';
-            } else {
-                document.getElementById('logged-out-controls').style.display = 'flex';
-                document.getElementById('logged-in-controls').style.display = 'none';
-                
-                // Lock apply form
-                document.getElementById('apply-form-container').style.display = 'none';
-                document.getElementById('apply-login-lock').style.display = 'block';
-            }
+        function logoutUser() {
+            localStorage.clear();
+            location.reload();
         }
-        function logoutUser() { localStorage.clear(); location.reload(); }
-        checkHeaderAuth();
+
+        // Run lock check immediately on page load
+        enforceInputLocks();
 
         function switchTab(tabId, el) {
             document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
@@ -435,6 +480,7 @@
         }
 
         async function autoOCR() {
+            if (!isUserLoggedIn()) { openAuthModal(); return; }
             const file = document.getElementById('f-file').files[0];
             if (!file) return;
             const msg = document.getElementById('ocr-msg');
@@ -455,6 +501,7 @@
 
         document.getElementById('submit-form').addEventListener('submit', async function(e) {
             e.preventDefault();
+            if (!isUserLoggedIn()) { openAuthModal(); return; }
             const alertBox = document.getElementById('apply-alert');
             alertBox.className = 'alert';
             const fd = new FormData();
@@ -473,6 +520,7 @@
                 alertBox.className = 'alert success';
                 alertBox.innerHTML = `Application submitted! Your tracking code is <strong>${data.tracking_code}</strong> (Service Fee: ₹${data.service_fee}).`;
                 e.target.reset();
+                enforceInputLocks();
                 updateFeeCalc();
             } catch (err) {
                 alertBox.className = 'alert error';
@@ -534,6 +582,7 @@
 
         async function sendChatMsg(e) {
             e.preventDefault();
+            if (!isUserLoggedIn()) { openAuthModal(); return; }
             const inp = document.getElementById('chat-msg-input');
             const box = document.getElementById('chat-messages');
             const msg = inp.value.trim();
