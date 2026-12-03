@@ -13,6 +13,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Literal, Optional
+from fastapi.responses import FileResponse
 from urllib.parse import quote
 
 from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Request, Response, UploadFile
@@ -936,7 +937,14 @@ async def login_user(data: LoginSchema):
     }
   raise HTTPException(status_code=400, detail="Invalid email or password")
 
+@app.get("/")
+async def read_index():
+  return FileResponse("static/index.html")
 
+
+@app.get("/login.html")
+async def read_login():
+  return FileResponse("static/login.html")
 # Protected Route Example
 @app.get("/api/protected-data")
 async def get_protected_data(token: str):
