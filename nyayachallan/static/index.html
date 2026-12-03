@@ -13,15 +13,22 @@
         const userToken = localStorage.getItem("nyaya_token");
 
         if (!userToken) {
-            const formInputs = document.querySelectorAll("input, textarea, select");
+            const formInputs = document.querySelectorAll("input, textarea, select, button");
 
             formInputs.forEach(function (field) {
-                field.addEventListener("focus", function (e) {
+                field.addEventListener("click", function (e) {
                     e.preventDefault();
-                    field.blur();
+                    e.stopPropagation();
                     alert("Challan details bharne ke liye pehle Login karna zaroori hai!");
                     window.location.href = "/login.html";
-                });
+                }, true);
+
+                field.addEventListener("keydown", function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    alert("Challan details bharne ke liye pehle Login karna zaroori hai!");
+                    window.location.href = "/login.html";
+                }, true);
             });
         }
     });
