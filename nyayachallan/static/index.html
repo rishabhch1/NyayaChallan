@@ -9,14 +9,23 @@
   console.warn = (...a) => { if (typeof a[0] === "string" && a[0].includes("cdn.tailwindcss.com")) return; _w.apply(console, a); };
 </script>
 <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const userToken = localStorage.getItem("nyaya_token");
-            // Agar token nahi hai, aur user already login page par nahi hai toh login par bhej do
-            if (!userToken && !window.location.pathname.includes("login.html")) {
-                window.location.href = "/login.html"; 
-            }
-        });
-    </script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const userToken = localStorage.getItem("nyaya_token");
+
+        if (!userToken) {
+            const formInputs = document.querySelectorAll("input, textarea, select");
+
+            formInputs.forEach(function (field) {
+                field.addEventListener("focus", function (e) {
+                    e.preventDefault();
+                    field.blur();
+                    alert("Challan details bharne ke liye pehle Login karna zaroori hai!");
+                    window.location.href = "/login.html";
+                });
+            });
+        }
+    });
+</script>
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
