@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NyayaChallan | e-Challan Settlement and Court Assistance</title>
+<script>
+  const _w = console.warn;
+  console.warn = (...a) => { if (typeof a[0] === "string" && a[0].includes("cdn.tailwindcss.com")) return; _w.apply(console, a); };
+</script>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:#F8FAFC;color:#0F172A}
+  .card{background:#fff;border:1px solid #CBD5E1;border-radius:4px}
+  .field{width:100%;background:#fff;border:1px solid #94A3B8;border-radius:3px;padding:9px 11px;font-size:14px}
+  .field:focus{outline:2px solid #1E3A5F;outline-offset:0;border-color:#1E3A5F}
+  .label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+  .hint{font-size:12px;color:#64748B;margin-top:3px}
+  .btn{background:#1E3A5F;color:#fff;border-radius:3px;padding:10px 18px;font-size:14px;font-weight:600}
+  .btn:hover{background:#0F172A}.btn:disabled{opacity:.55;cursor:wait}
+  .btn-line{border:1px solid #94A3B8;background:#fff;border-radius:3px;padding:7px 12px;font-size:13px;font-weight:600}
+  .tab{padding:12px 4px;margin-right:24px;font-size:14px;font-weight:600;color:#475569;border-bottom:3px solid transparent;white-space:nowrap}
+  .tab[aria-selected="true"]{color:#0F172A;border-color:#B45309}
+  .hidden{display:none!important}
+  .float{position:fixed;bottom:1rem;z-index:10;border-radius:999px;padding:12px 16px;font-size:14px;font-weight:600;box-shadow:0 3px 10px rgba(15,23,42,.25)}
+  #chatToggle{left:1rem} #waFloat{right:1rem}
+  @media(max-width:480px){#chatToggle{left:auto;right:1rem;bottom:4.5rem}}
+  footer{padding-bottom:8rem}
+  .badge{display:inline-block;margin-top:4px;font-size:11px;color:#1E3A5F;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:3px;padding:1px 6px}
+  .msg{max-width:85%;padding:8px 10px;border:1px solid #CBD5E1;border-radius:4px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+  .msg.me{margin-left:auto;background:#1E3A5F;color:#fff;border-color:#1E3A5F}
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<div class="bg-[#0F172A] text-slate-200 text-xs">
+  <div class="max-w-6xl mx-auto px-4 py-1.5" data-i18n="private">Private legal assistance service. This is not a government, Traffic Police or court website.</div>
+</div>
+<header class="bg-white border-b border-slate-300">
+  <div class="max-w-6xl mx-auto px-4 pt-4">
+    <div class="flex justify-between items-center gap-3">
+      <div class="text-2xl font-bold tracking-tight">NyayaChallan</div>
+      <div class="flex items-center gap-2">
+        <button id="headerUserBtn" class="btn-line text-xs hidden" type="button"></button>
+        <select id="lang" class="field !w-auto" aria-label="Language / भाषा"><option value="en">English</option><option value="hi">हिंदी</option></select>
+      </div>
+    </div>
+    <div class="text-sm text-slate-600" data-i18n="tagline">Traffic e-Challan settlement and Lok Adalat assistance</div>
+    <nav class="flex mt-2 overflow-x-auto" role="tablist">
+      <button class="tab" role="tab" data-tab="apply" data-i18n="tabApply">Apply for Settlement</button>
+      <button class="tab" role="tab" data-tab="track" data-i18n="tabTrack">Track Status</button>
+      <button class="tab" role="tab" data-tab="dashboard" data-i18n="tabDash">My Dashboard</button>
+      <button class="tab" role="tab" data-tab="lawyer" data-i18n="tabLawyer">Advocate / Lawyer Portal</button>
+      <button class="tab" role="tab" data-tab="admin" data-i18n="tabAdmin">Admin Dashboard</button>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+<!-- APPLY -->
+<section id="tab-apply">
+  <h1 class="text-xl font-semibold" data-i18n="h1">Apply for challan settlement</h1>
+  <p class="text-sm text-slate-600 mt-1 max-w-2xl" data-i18n="intro">Send us your pending e-Challan. We check the document and, where the offence can be compounded, assign an advocate to take it up before the court or Lok Adalat.</p>
+
+  <form id="applyForm" class="grid lg:grid-cols-3 gap-5 mt-5" novalidate>
+    <div class="lg:col-span-2 space-y-5">
+      <div class="card p-5">
+        <h2 class="font-semibold border-b border-slate-200 pb-2 mb-4" data-i18n="s1">1. Applicant and challan details</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label class="label" for="name" data-i18n="lName">Full name</label><input class="field" id="name" name="name" maxlength="100" autocomplete="name" required></div>
+          <div><label class="label" for="phone" data-i18n="lPhone">Mobile number</label><input class="field" id="phone" name="phone" inputmode="tel" maxlength="16" placeholder="98XXXXXXXX" required></div>
+          <div>
+            <label class="label" for="vehicle_no" data-i18n="lVeh">Vehicle number</label>
+            <input class="field uppercase" id="vehicle_no" name="vehicle_no" maxlength="15" placeholder="DL01AB1234" required>
+            <div id="savedVehChips" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+            <div class="badge hidden" id="badge_vehicle_no"></div>
+          </div>
+          <div><label class="label" for="challan_no" data-i18n="lNo">Challan number</label><input class="field uppercase" id="challan_no" name="challan_no" maxlength="40" placeholder="As printed on the e-Challan" required><div class="badge hidden" id="badge_challan_no"></div></div>
+          <div><label class="label" for="original_amount" data-i18n="lAmt">Challan amount (₹)</label><input class="field" id="original_amount" name="original_amount" type="number" min="1" max="200000" step="0.01" required><div class="badge hidden" id="badge_original_amount"></div></div>
+          <div><label class="label" for="challan_file" data-i18n="lFile">Challan copy or screenshot</label><input class="field" id="challan_file" name="challan_file" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" required><div class="hint" data-i18n="fileHint">PDF, JPG, PNG or WEBP, up to 5 MB</div><div class="hint" id="ocrNote" aria-live="polite"></div></div>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h2 class="font-semibold border-b border-slate-200 pb-2 mb-4" data-i18n="s2">2. Pay the service fee by UPI</h2>
+        <div class="flex flex-col sm:flex-row gap-5">
+          <div class="shrink-0 text-center">
+            <div class="relative w-40 h-40 border border-slate-400 bg-white p-2 mx-auto">
+              <svg id="qr" viewBox="0 0 25 25" class="w-full h-full" shape-rendering="crispEdges" aria-label="Demo QR code, cannot be scanned"></svg>
+              <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 bg-amber-100 border-y border-amber-600 text-amber-900 text-xs font-bold py-1">DEMO QR · DO NOT PAY</div>
+            </div>
+            <div class="hint">UPI ID: demo@upi (placeholder)</div>
+          </div>
+          <div class="flex-1">
+            <p class="text-sm"><span data-i18n="payableL">Amount payable:</span> <strong id="payable">enter the challan amount</strong></p>
+            <p class="text-sm text-slate-600 mt-1" data-i18n="upiHelp">After paying in any UPI app, copy the UTR / Transaction Reference ID from the payment details.</p>
+            <label class="label mt-3" for="utr_number" data-i18n="lUtr">UPI UTR / Transaction Reference ID</label>
+            <input class="field" id="utr_number" name="utr_number" inputmode="numeric" maxlength="14" placeholder="12-digit number" required>
+            <div class="hint" data-i18n="utrHint">Our team checks the UTR against the bank statement before verifying your documents.</div>
+          </div>
+        </div>
+      </div>
+
+      <label class="flex items-start gap-2 text-sm"><input type="checkbox" id="consent" class="mt-1" required>
+        <span data-i18n="consent">I confirm these details are correct and agree to be contacted about this challan. I understand that a Vakalatnama may be needed before an advocate can appear for me, and that no reduction in the fine is guaranteed.</span></label>
+      <div id="applyError" class="hidden border border-red-300 bg-red-50 text-red-800 text-sm p-3" role="alert"></div>
+      <button class="btn" id="submitBtn" type="submit" data-i18n="submit">Submit application</button>
+    </div>
+
+    <aside class="space-y-5">
+      <div class="card">
+        <div class="px-4 py-3 border-b border-slate-300 font-semibold" data-i18n="calc">Fee calculator</div>
+        <div class="p-4">
+          <dl class="text-sm space-y-1.5">
+            <div class="flex justify-between"><dt data-i18n="cAmt">Challan amount</dt><dd id="calcAmount">₹0</dd></div>
+            <div class="flex justify-between"><dt data-i18n="cFee">Our service fee</dt><dd id="calcFee" class="font-semibold">₹0</dd></div>
+          </dl>
+          <p class="hint border-t border-slate-200 pt-2 mt-2" data-i18n="calcHint">You pay only the service fee now. The fine or compounding amount fixed by the authority is separate.</p>
+        </div>
+        <table class="w-full text-sm border-t border-slate-300">
+          <thead class="bg-slate-100"><tr><th class="text-left px-4 py-2">Challan amount</th><th class="text-right px-4 py-2" data-i18n="thFee">Service fee</th></tr></thead>
+          <tbody id="slabs"></tbody>
+        </table>
+      </div>
+      <div class="card p-4 text-sm space-y-2">
+        <div class="font-semibold" data-i18n="before">Before you apply</div>
+        <p data-i18n="b1"><strong>Compoundable offences</strong> can be closed by paying a settlement amount. Serious or non-compoundable offences may need a regular court hearing.</p>
+        <p data-i18n="b2"><strong>Lok Adalat</strong> sittings are held on notified dates, and each state or district decides which challans are listed.</p>
+        <p data-i18n="b3">You can also check and pay a challan yourself on the official <a class="underline" href="https://echallan.parivahan.gov.in" target="_blank" rel="noopener">e-Challan portal</a>.</p>
+      </div>
+    </aside>
+  </form>
+  <div class="mt-8 max-w-3xl"><h2 class="text-lg font-semibold mb-3" data-i18n="faqH">Frequently asked questions</h2>
+    <div class="card">
+<details class="border-t border-slate-200 first:border-t-0"><summary class="cursor-pointer px-4 py-3 text-sm font-semibold" data-i18n="q0">Do I have to go to court? (Kya mujhe court jana padega?)</summary><p class="px-4 pb-4 text-sm text-slate-600" data-i18n="a0">Not always. For many compoundable offences an advocate can appear for you after you sign a Vakalatnama. The court or Lok Adalat can still ask you to attend.</p></details>
+<details class="border-t border-slate-200 first:border-t-0"><summary class="cursor-pointer px-4 py-3 text-sm font-semibold" data-i18n="q1">How long does it take? (Kitna time lagta hai?)</summary><p class="px-4 pb-4 text-sm text-slate-600" data-i18n="a1">There is no fixed time. It depends on the court's calendar or the next notified Lok Adalat date, and on your documents being complete.</p></details>
+<details class="border-t border-slate-200 first:border-t-0"><summary class="cursor-pointer px-4 py-3 text-sm font-semibold" data-i18n="q2">What is the difference between the service fee and the fine?</summary><p class="px-4 pb-4 text-sm text-slate-600" data-i18n="a2">The service fee pays for NyayaChallan's work. The fine or compounding amount is fixed by the authority or court and is paid separately.</p></details>
+<details class="border-t border-slate-200 first:border-t-0"><summary class="cursor-pointer px-4 py-3 text-sm font-semibold" data-i18n="q3">Will my fine definitely be reduced?</summary><p class="px-4 pb-4 text-sm text-slate-600" data-i18n="a3">No. The court, Lok Adalat or competent authority decides any reduction or waiver.</p></details>
+<details class="border-t border-slate-200 first:border-t-0"><summary class="cursor-pointer px-4 py-3 text-sm font-semibold" data-i18n="q4">Does applying here stop the due date or court date?</summary><p class="px-4 pb-4 text-sm text-slate-600" data-i18n="a4">No. Keep track of any due date or summons until you have written confirmation about your case.</p></details>
+    </div></div>
+</section>
+
+<!-- TRACK -->
+<section id="tab-track" class="hidden">
+  <h1 class="text-xl font-semibold" data-i18n="trackH">Track your case</h1>
+  <form id="trackForm" class="card p-5 mt-4 flex flex-col sm:flex-row gap-3 sm:items-end">
+    <div class="flex-1"><label class="label" for="code" data-i18n="lCode">Tracking code</label><input class="field uppercase" id="code" placeholder="CHL-1001" maxlength="20" required></div>
+    <button class="btn" data-i18n="check">Check status</button>
+  </form>
+  <div id="trackError" class="hidden border border-red-300 bg-red-50 text-red-800 text-sm p-3 mt-4" role="alert"></div>
+  <div id="trackResult" class="mt-5 space-y-5"></div>
+</section>
+
+<!-- MY DASHBOARD (USER PROFILE & SAVED CASES) -->
+<section id="tab-dashboard" class="hidden">
+  <h1 class="text-xl font-semibold" data-i18n="dashH">My Dashboard & Saved Cases</h1>
+  <p class="text-sm text-slate-600 mt-1" data-i18n="dashSub">Log in with your mobile number to view all your submitted challans automatically without typing tracking codes.</p>
+
+  <div id="userAuthBox" class="grid md:grid-cols-2 gap-5 mt-5 max-w-3xl">
+    <form id="userLoginForm" class="card p-5 space-y-3">
+      <h2 class="font-semibold border-b border-slate-200 pb-2" data-i18n="loginH">Existing User Login</h2>
+      <div><label class="label" for="uLoginPhone" data-i18n="lPhone">Mobile number</label><input class="field" id="uLoginPhone" inputmode="tel" maxlength="16" placeholder="98XXXXXXXX" required></div>
+      <div><label class="label" for="uLoginPin" data-i18n="uPin">4-digit Security PIN</label><input class="field" id="uLoginPin" type="password" inputmode="numeric" maxlength="20" required></div>
+      <button class="btn w-full" type="submit" data-i18n="loginBtn">Login to Dashboard</button>
+    </form>
+
+    <form id="userRegForm" class="card p-5 space-y-3">
+      <h2 class="font-semibold border-b border-slate-200 pb-2" data-i18n="regH">New User Registration</h2>
+      <div><label class="label" for="uRegName" data-i18n="lName">Full name</label><input class="field" id="uRegName" maxlength="100" required></div>
+      <div><label class="label" for="uRegPhone" data-i18n="lPhone">Mobile number</label><input class="field" id="uRegPhone" inputmode="tel" maxlength="16" placeholder="98XXXXXXXX" required></div>
+      <div><label class="label" for="uRegPin" data-i18n="uPinSet">Create 4-digit PIN</label><input class="field" id="uRegPin" type="password" inputmode="numeric" maxlength="20" placeholder="e.g. 4321" required></div>
+      <button class="btn-line w-full" type="submit" data-i18n="regBtn">Create Account</button>
+    </form>
+  </div>
+  <div id="userAuthError" class="hidden border border-red-300 bg-red-50 text-red-800 text-sm p-3 mt-4 max-w-3xl" role="alert"></div>
+
+  <div id="userDashboardPanel" class="hidden mt-5 space-y-5">
+    <div class="card p-4 flex flex-wrap justify-between items-center gap-3">
+      <div>
+        <div class="text-base font-semibold"><span data-i18n="welcome">Welcome,</span> <span id="uDispName"></span></div>
+        <div class="text-xs text-slate-600"><span data-i18n="regMobile">Registered Mobile:</span> +91 <span id="uDispPhone"></span> · <span id="uVehSummary"></span></div>
+      </div>
+      <div class="flex gap-2">
+        <button class="btn-line" id="uRefreshBtn" type="button" data-i18n="refresh">Refresh</button>
+        <button class="btn-line" id="uLogoutBtn" type="button" data-i18n="logout">Logout</button>
+      </div>
+    </div>
+
+    <div class="card p-5">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-3 mb-4">
+        <h2 class="font-semibold" data-i18n="myCasesH">Your Submitted Challans</h2>
+        <button class="btn text-xs !py-1.5 !px-3" type="button" onclick="openTab('apply')" data-i18n="newAppBtn">+ New Challan</button>
+      </div>
+      <div id="userCasesList" class="space-y-3 text-sm"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ADMIN -->
+<section id="tab-admin" class="hidden">
+  <h1 class="text-xl font-semibold" data-i18n="adminH">Admin dashboard</h1>
+  <form id="pinForm" class="card p-5 mt-4 max-w-sm">
+    <label class="label" for="pin" data-i18n="lPin">Admin PIN</label>
+    <input class="field" id="pin" type="password" inputmode="numeric" autocomplete="off" required>
+    <button class="btn mt-3" data-i18n="openDash">Open dashboard</button>
+  </form>
+  <div id="adminError" class="hidden border border-red-300 bg-red-50 text-red-800 text-sm p-3 mt-4" role="alert"></div>
+  <div id="adminPanel" class="hidden mt-4">
+    <div class="card mb-4"><div class="px-4 py-3 border-b border-slate-300 font-semibold" data-i18n="calcalA">Lok Adalat and hearing calendar: upcoming dates</div><div id="calA" class="text-sm max-h-64 overflow-auto"></div></div>
+    <div class="flex flex-wrap gap-3 items-center justify-between mb-3">
+      <input class="field max-w-xs" id="search" placeholder="Search code, name, vehicle, UTR">
+      <div class="flex gap-2 items-center"><span id="count" class="text-sm text-slate-600"></span>
+        <button class="btn-line" id="refresh" data-i18n="refresh">Refresh</button><button class="btn-line" id="lock" data-i18n="lock">Lock</button></div>
+    </div>
+    <div class="card overflow-x-auto"><table class="w-full text-sm min-w-[1100px]"><thead class="bg-slate-100 text-left"><tr>
+      <th class="p-3" data-i18n="thCase">Case</th><th class="p-3" data-i18n="thApp">Applicant</th><th class="p-3" data-i18n="thCh">Challan</th><th class="p-3" data-i18n="thFile">File</th><th class="p-3" data-i18n="thAdv">Advocate and hearing</th><th class="p-3" data-i18n="thSt">Status</th><th class="p-3 w-60" data-i18n="thRem">Remarks (visible to user)</th><th class="p-3"></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</section>
+
+<!-- LAWYER -->
+<section id="tab-lawyer" class="hidden">
+  <h1 class="text-xl font-semibold" data-i18n="lawH">Advocate portal</h1>
+  <form id="lawForm" class="card p-5 mt-4 max-w-sm space-y-3">
+    <div><label class="label" for="lawId" data-i18n="lawName">Advocate</label><select class="field" id="lawId" required></select></div>
+    <div><label class="label" for="lawPin" data-i18n="lawPinL">Advocate PIN</label><input class="field" id="lawPin" type="password" inputmode="numeric" autocomplete="off" required></div>
+    <button class="btn" data-i18n="lawOpen">View my cases</button>
+  </form>
+  <div id="lawError" class="hidden border border-red-300 bg-red-50 text-red-800 text-sm p-3 mt-4" role="alert"></div>
+  <div id="lawPanel" class="hidden mt-4">
+    <div class="flex flex-wrap gap-2 items-center justify-between mb-3"><strong id="lawWho"></strong>
+      <div class="flex gap-2"><button class="btn-line" id="lawRefresh" data-i18n="refresh">Refresh</button><button class="btn-line" id="lawLock" data-i18n="lock">Lock</button></div></div>
+    <div class="card mb-4"><div class="px-4 py-3 border-b border-slate-300 font-semibold" data-i18n="calcalL">Lok Adalat and hearing calendar: upcoming dates</div><div id="calL" class="text-sm max-h-64 overflow-auto"></div></div>
+    <div class="card overflow-x-auto"><table class="w-full text-sm min-w-[1100px]"><thead class="bg-slate-100 text-left"><tr>
+      <th class="p-3" data-i18n="thCase">Case</th><th class="p-3" data-i18n="thApp">Applicant</th><th class="p-3" data-i18n="thCh">Challan</th><th class="p-3" data-i18n="thFile">File</th><th class="p-3" data-i18n="thAdv">Advocate and hearing</th><th class="p-3" data-i18n="thSt">Status</th><th class="p-3 w-60" data-i18n="thRem">Remarks (visible to user)</th><th class="p-3"></th></tr></thead><tbody id="lrows"></tbody></table></div>
+  </div>
+</section>
+</main>
+
+<footer class="bg-white border-t border-slate-300 mt-8">
+  <div class="max-w-6xl mx-auto px-4 py-6 grid md:grid-cols-3 gap-6 text-sm">
+    <div><div class="font-semibold mb-1" data-i18n="hours">Working hours</div>
+      <p data-i18n="hours1">Monday to Saturday, 10:00 AM to 6:30 PM IST</p><p data-i18n="hours2">Closed on Sundays and gazetted holidays</p></div>
+    <div><div class="font-semibold mb-1" data-i18n="support">Support</div>
+      <p><a class="underline" id="waLink" target="_blank" rel="noopener"></a></p>
+      <p><a class="underline" href="mailto:support@nyayachallan.example">support@nyayachallan.example</a></p>
+      <p class="hint" data-i18n="sample">Email shown is a sample. Replace before launch.</p></div>
+    <div><div class="font-semibold mb-1" data-i18n="discH">Legal disclaimer</div>
+      <p data-i18n="disc" class="text-slate-600 text-xs leading-relaxed">NyayaChallan provides legal representation and Lok Adalat assistance through verified advocates. It is a private service and is not affiliated with the Government of India, any State Government, Traffic Police, Parivahan or any court. The court, Lok Adalat or competent authority alone decides the outcome, including any reduction or waiver. Submitting this form does not by itself create an advocate-client relationship or stay any proceeding or due date.</p></div>
+  </div>
+</footer>
+
+<!-- success modal -->
+<div id="successModal" class="hidden fixed inset-0 bg-slate-900/60 z-20 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div class="card p-6 max-w-md w-full">
+    <div class="text-lg font-semibold" data-i18n="done">Application submitted</div>
+    <p class="text-sm text-slate-600 mt-1" data-i18n="saveCode">Save this tracking code. You need it to check your case.</p>
+    <div class="border-2 border-dashed border-slate-400 text-center text-3xl font-bold tracking-wider py-4 my-4" id="newCode"></div>
+    <p class="text-sm"><span data-i18n="sfee">Service fee:</span> <strong id="newFee"></strong>. <span data-i18n="payConf">Payment will be confirmed after we check your UTR.</span></p>
+    <button class="btn-line mt-3" id="newVak" data-i18n="vakBtn">Download Pre-filled Vakalatnama</button><div class="hint" id="vakMsg" role="alert"></div>
+    <div class="flex flex-wrap gap-2 mt-4"><button class="btn" id="goTrack" data-i18n="goTrack">Track this case</button>
+      <button class="btn-line" id="copyCode" data-i18n="copy">Copy code</button><button class="btn-line" id="closeSuccess" data-i18n="close">Close</button></div>
+  </div>
+</div>
+
+<!-- file preview modal -->
+<div id="fileModal" class="hidden fixed inset-0 bg-slate-900/60 z-20 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+  <div class="card w-full max-w-3xl h-[85vh] flex flex-col">
+    <div class="flex justify-between items-center p-3 border-b border-slate-300"><strong id="fileTitle"></strong>
+      <div class="flex gap-2"><a class="btn-line" id="fileDownload" data-i18n="dl">Download</a><button class="btn-line" id="closeFile">Close</button></div></div>
+    <div id="fileBody" class="flex-1 overflow-auto bg-slate-100"></div>
+  </div>
+</div>
+
+<!-- floating WhatsApp button and help assistant -->
+<a id="waFloat" class="float bg-[#166534] text-white" target="_blank" rel="noopener">💬 <span data-i18n="waBtn">Chat with Legal Expert</span></a>
+<button id="chatToggle" class="float bg-[#1E3A5F] text-white" aria-expanded="false" aria-controls="chat" data-i18n="chatBtn">Ask a question</button>
+<div id="chat" class="hidden card fixed left-2 right-2 sm:right-auto sm:left-4 sm:w-96 bottom-32 sm:bottom-20 z-10 flex flex-col shadow-lg" style="height:min(26rem,60vh)">
+  <div class="flex justify-between items-center px-3 py-2 border-b border-slate-300">
+    <div><div class="font-semibold text-sm" data-i18n="chatH">Help assistant</div><div class="hint" data-i18n="chatNote">Automated replies. General information, not legal advice.</div></div>
+    <button id="chatClose" class="btn-line" aria-label="Close chat">✕</button></div>
+  <div id="chatLog" class="flex-1 overflow-y-auto p-3 space-y-2 text-sm bg-slate-50" aria-live="polite"><div class="msg bot" data-i18n="chatHello">Ask about fees, compounding, documents or Lok Adalat.</div></div>
+  <form id="chatForm" class="flex gap-2 p-2 border-t border-slate-300"><input id="chatInput" class="field" maxlength="500" autocomplete="off" placeholder="Type your question" aria-label="Your question"><button class="btn" data-i18n="send">Send</button></form>
+</div>
+
+<script>
+const WHATSAPP_NUMBER = "917871873987";
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN", {maximumFractionDigits: 2});
+const when = s => s ? new Date(s).toLocaleString("en-IN", {dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata"}) : "";
+const show = (id, on = true) => $(id).classList.toggle("hidden", !on);
+const fail = (id, msg) => { $(id).textContent = msg || ""; show(id, !!msg); };
+
+const HI = {
+ "private": "निजी कानूनी सहायता सेवा। यह सरकार, ट्रैफ़िक पुलिस या कोर्ट की वेबसाइट नहीं है।",
+ "tagline": "ट्रैफ़िक ई-चालान निपटान और लोक अदालत सहायता",
+ "tabApply": "निपटान के लिए आवेदन",
+ "tabTrack": "स्थिति देखें",
+ "tabDash": "मेरा डैशबोर्ड",
+ "tabAdmin": "एडमिन डैशबोर्ड",
+ "tabLawyer": "अधिवक्ता पोर्टल",
+ "h1": "चालान निपटान के लिए आवेदन करें",
+ "s1": "1. आवेदक और चालान का विवरण",
+ "lName": "पूरा नाम",
+ "lPhone": "मोबाइल नंबर",
+ "lVeh": "वाहन नंबर",
+ "lNo": "चालान नंबर",
+ "lAmt": "चालान राशि (₹)",
+ "lFile": "चालान की कॉपी या स्क्रीनशॉट",
+ "fileHint": "PDF, JPG, PNG या WEBP, 5 MB तक",
+ "s2": "2. UPI से सेवा शुल्क भरें",
+ "upiHelp": "किसी भी UPI ऐप से भुगतान के बाद भुगतान विवरण से UTR / ट्रांज़ैक्शन रेफ़रेंस ID कॉपी करें।",
+ "lUtr": "UPI UTR / ट्रांज़ैक्शन रेफ़रेंस ID",
+ "utrHint": "दस्तावेज़ सत्यापन से पहले हमारी टीम UTR को बैंक स्टेटमेंट से मिलाती है।",
+ "consent": "मैं पुष्टि करता/करती हूँ कि विवरण सही है और इस चालान के बारे में मुझसे संपर्क किया जा सकता है। मैं समझता/समझती हूँ कि वकील के पेश होने से पहले वकालतनामा ज़रूरी हो सकता है और जुर्माने में छूट की कोई गारंटी नहीं है।",
+ "submit": "आवेदन जमा करें",
+ "calc": "शुल्क कैलकुलेटर",
+ "cAmt": "चालान राशि",
+ "cFee": "हमारा सेवा शुल्क",
+ "calcHint": "अभी केवल सेवा शुल्क देना है। प्राधिकरण द्वारा तय जुर्माना या कंपाउंडिंग राशि अलग है।",
+ "thFee": "सेवा शुल्क",
+ "before": "आवेदन से पहले",
+ "trackH": "अपना केस ट्रैक करें",
+ "lCode": "ट्रैकिंग कोड",
+ "check": "स्थिति जाँचें",
+ "dashH": "मेरा डैशबोर्ड और सहेजे गए केस",
+ "dashSub": "अपने मोबाइल नंबर से लॉग इन करें और बिना ट्रैकिंग कोड डाले अपने सभी चालान एक साथ देखें।",
+ "loginH": "मौजूदा यूज़र लॉग इन",
+ "uPin": "4 अंकों का सुरक्षा PIN",
+ "loginBtn": "डैशबोर्ड में लॉग इन करें",
+ "regH": "नया अकाउंट बनाएँ",
+ "uPinSet": "4 अंकों का PIN बनाएँ",
+ "regBtn": "अकाउंट बनाएँ",
+ "welcome": "स्वागत है,",
+ "regMobile": "पंजीकृत मोबाइल:",
+ "logout": "लॉग आउट",
+ "myCasesH": "आपके जमा किए गए चालान",
+ "newAppBtn": "+ नया चालान",
+ "adminH": "एडमिन डैशबोर्ड",
+ "lPin": "एडमिन PIN",
+ "openDash": "डैशबोर्ड खोलें",
+ "refresh": "रीफ़्रेश",
+ "lock": "लॉक करें",
+ "thCase": "केस",
+ "thApp": "आवेदक",
+ "thCh": "चालान",
+ "thFile": "फ़ाइल",
+ "thAdv": "अधिवक्ता और सुनवाई",
+ "thSt": "स्थिति",
+ "thRem": "टिप्पणी (आवेदक को दिखेगी)",
+ "calcalA": "लोक अदालत और सुनवाई कैलेंडर: आगामी तारीखें",
+ "calcalL": "लोक अदालत और सुनवाई कैलेंडर: आगामी तारीखें",
+ "lawH": "अधिवक्ता पोर्टल",
+ "lawName": "अधिवक्ता",
+ "lawPinL": "अधिवक्ता PIN",
+ "lawOpen": "मेरे केस देखें",
+ "hours": "कार्य समय",
+ "hours1": "सोमवार से शनिवार, सुबह 10:00 से शाम 6:30 (IST)",
+ "hours2": "रविवार और राजपत्रित अवकाश पर बंद",
+ "support": "सहायता",
+ "sample": "ईमेल नमूना है। लॉन्च से पहले बदलें।",
+ "discH": "कानूनी अस्वीकरण",
+ "done": "आवेदन जमा हो गया",
+ "saveCode": "यह ट्रैकिंग कोड सहेज लें। केस देखने के लिए ज़रूरी है।",
+ "vakBtn": "पहले से भरा वकालतनामा डाउनलोड करें",
+ "goTrack": "यह केस ट्रैक करें",
+ "copy": "कोड कॉपी करें",
+ "close": "बंद करें",
+ "dl": "डाउनलोड",
+ "intro": "अपना लंबित ई-चालान भेजें। हम दस्तावेज़ जाँचते हैं और अपराध कंपाउंडेबल होने पर कोर्ट या लोक अदालत के लिए वकील नियुक्त करते हैं।",
+ "b1": "<strong>कंपाउंडेबल अपराध</strong> समझौता राशि देकर बंद किए जा सकते हैं। गंभीर या नॉन-कंपाउंडेबल अपराधों में नियमित कोर्ट सुनवाई हो सकती है।",
+ "b2": "<strong>लोक अदालत</strong> घोषित तारीखों पर लगती है, और कौन-से चालान सूचीबद्ध होंगे यह हर राज्य या ज़िला तय करता है।",
+ "b3": "आप आधिकारिक <a class=\"underline\" href=\"https://echallan.parivahan.gov.in\" target=\"_blank\" rel=\"noopener\">ई-चालान पोर्टल</a> पर खुद भी चालान देख और भर सकते हैं।",
+ "disc": "NyayaChallan सत्यापित वकीलों के माध्यम से कानूनी प्रतिनिधित्व और लोक अदालत सहायता देता है। यह निजी सेवा है और भारत सरकार, किसी राज्य सरकार, ट्रैफ़िक पुलिस, परिवहन या किसी कोर्ट से संबद्ध नहीं है। किसी भी छूट या माफ़ी सहित परिणाम केवल कोर्ट, लोक अदालत या सक्षम प्राधिकारी तय करते हैं। यह फ़ॉर्म जमा करने से अपने-आप वकील-मुवक्किल संबंध नहीं बनता और कोई कार्यवाही या अंतिम तारीख नहीं रुकती।",
+ "payableL": "देय राशि:",
+ "sfee": "सेवा शुल्क:",
+ "payConf": "UTR जाँचने के बाद भुगतान की पुष्टि होगी।",
+ "q0": "क्या मुझे कोर्ट जाना पड़ेगा?",
+ "a0": "हमेशा नहीं। कई कंपाउंडेबल मामलों में वकालतनामा के बाद वकील आपकी ओर से पेश हो सकता है। फिर भी कोर्ट या लोक अदालत आपको बुला सकती है।",
+ "q1": "कितना समय लगता है?",
+ "a1": "कोई तय समय नहीं है। यह कोर्ट की तारीख या अगली घोषित लोक अदालत और पूरे दस्तावेज़ों पर निर्भर करता है।",
+ "q2": "सेवा शुल्क और जुर्माने में क्या अंतर है?",
+ "a2": "सेवा शुल्क NyayaChallan के काम के लिए है। जुर्माना या कंपाउंडिंग राशि प्राधिकरण या कोर्ट तय करता है और अलग से भरनी होती है।",
+ "q3": "क्या जुर्माना पक्का कम होगा?",
+ "a3": "नहीं। कोई भी छूट या माफ़ी कोर्ट, लोक अदालत या सक्षम प्राधिकारी तय करते हैं।",
+ "q4": "क्या यहाँ आवेदन करने से अंतिम तारीख या कोर्ट की तारीख रुक जाती है?",
+ "a4": "नहीं। जब तक आपके केस की लिखित पुष्टि न मिले, अंतिम तारीख या समन का ध्यान रखें।",
+ "faqH": "अक्सर पूछे जाने वाले सवाल",
+ "waBtn": "कानूनी विशेषज्ञ से चैट करें",
+ "chatBtn": "सवाल पूछें",
+ "chatH": "सहायता असिस्टेंट",
+ "chatNote": "स्वचालित जवाब। सामान्य जानकारी, कानूनी सलाह नहीं।",
+ "chatHello": "शुल्क, कंपाउंडिंग, दस्तावेज़ या लोक अदालत के बारे में पूछें।",
+ "send": "भेजें"
+};
+
+const TEXT = {
+ en: {"enter": "enter the challan amount", "upto": "Up to {a}", "above": "Above {a}", "range": "{a} to {b}", "fill": "Please fill in every field and tick the confirmation box.", "big": "File is larger than 5 MB.", "sending": "Submitting…", "submit": "Submit application", "copy": "Copy code", "copied": "Copied", "selectCopy": "Select the code to copy", "st0": "Submitted", "st1": "Document Verified", "st2": "Lawyer Assigned", "st3": "In Court", "st4": "Resolved", "applicant": "Applicant", "mobile": "Mobile", "vehicle": "Vehicle", "amount": "Challan amount", "fee": "Service fee", "applied": "Applied on", "current": "Current status:", "details": "Case details", "remarks": "Remarks from our team / advocate", "noRemarks": "No remarks yet.", "receipt": "Download service receipt", "receiptLater": "The receipt becomes available once the case is resolved.", "history": "Update history", "record": "record", "records": "records", "view": "View", "save": "Save", "saved": "Saved", "none": "No records found.", "feeShort": "Fee", "search": "Search code, name, vehicle, UTR", "asPrinted": "As printed on the e-Challan", "utrPh": "12-digit number", "ask": "Type your question", "chatFail": "The assistant could not reply. Please try again or use WhatsApp.", "typing": "Typing…", "wa": "Hello NyayaChallan, I need help with my challan.", "waCode": " My tracking code is ", "noUserCases": "No challans found for this mobile number yet.", "viewCase": "Track & Vakalatnama", "savedVeh": "Saved vehicles:"},
+ hi: {"enter": "चालान राशि डालें", "upto": "{a} तक", "above": "{a} से अधिक", "range": "{a} से {b}", "fill": "सभी फ़ील्ड भरें और पुष्टि बॉक्स पर टिक करें।", "big": "फ़ाइल 5 MB से बड़ी है।", "sending": "जमा हो रहा है…", "submit": "आवेदन जमा करें", "copy": "कोड कॉपी करें", "copied": "कॉपी हो गया", "selectCopy": "कॉपी करने के लिए कोड चुनें", "st0": "जमा", "st1": "दस्तावेज़ सत्यापित", "st2": "वकील नियुक्त", "st3": "कोर्ट में", "st4": "निपटारा", "applicant": "आवेदक", "mobile": "मोबाइल", "vehicle": "वाहन", "amount": "चालान राशि", "fee": "सेवा शुल्क", "applied": "आवेदन तारीख", "current": "वर्तमान स्थिति:", "details": "केस विवरण", "remarks": "हमारी टीम / वकील की टिप्पणी", "noRemarks": "अभी कोई टिप्पणी नहीं।", "receipt": "सेवा रसीद डाउनलोड करें", "receiptLater": "केस निपटने के बाद रसीद मिलेगी।", "history": "अपडेट इतिहास", "record": "रिकॉर्ड", "records": "रिकॉर्ड", "view": "देखें", "save": "सहेजें", "saved": "सहेजा गया", "none": "कोई रिकॉर्ड नहीं मिला।", "feeShort": "शुल्क", "search": "कोड, नाम, वाहन, UTR खोजें", "asPrinted": "ई-चालान पर लिखे अनुसार", "utrPh": "12 अंकों का नंबर", "ask": "अपना सवाल लिखें", "chatFail": "जवाब नहीं मिल सका। दोबारा कोशिश करें या WhatsApp का उपयोग करें।", "typing": "लिख रहा है…", "wa": "नमस्ते NyayaChallan, मुझे अपने चालान में मदद चाहिए।", "waCode": " मेरा ट्रैकिंग कोड है ", "noUserCases": "इस मोबाइल नंबर पर अभी कोई चालान नहीं मिला।", "viewCase": "स्थिति और वकालतनामा", "savedVeh": "सहेजे गए वाहन:"}
+};
+Object.entries({"auto": ["Auto-filled from document", "दस्तावेज़ से स्वतः भरा"], "sample": ["Sample demo value", "नमूना डेमो मान"], "reading": ["Reading document…", "दस्तावेज़ पढ़ा जा रहा है…"], "checkAuto": ["Please check the filled details against your challan.", "भरे गए विवरण अपने चालान से मिलाएँ।"], "noRead": ["Could not read details. Please type them in.", "विवरण पढ़े नहीं जा सके। कृपया खुद भरें।"], "advocate": ["Advocate", "अधिवक्ता"], "hearing": ["Hearing date", "सुनवाई तारीख"], "notSet": ["Not yet set", "अभी तय नहीं"], "unassigned": ["Not assigned", "नियुक्त नहीं"], "vak": ["Download Pre-filled Vakalatnama", "पहले से भरा वकालतनामा डाउनलोड करें"], "vakPhone": ["Registered mobile number", "पंजीकृत मोबाइल नंबर"], "notify": ["Notify on WhatsApp", "WhatsApp पर सूचित करें"], "log": ["Notification log", "सूचना लॉग"], "noDates": ["No upcoming hearing dates.", "कोई आगामी सुनवाई तारीख नहीं।"], "overdue": ["past hearing date(s) need an update", "पुरानी सुनवाई तारीख(ें) अपडेट करें"]}).forEach(([k, v]) => { TEXT.en[k] = v[0]; TEXT.hi[k] = v[1]; });
+
+let lang = "en";
+try { if (localStorage.getItem("lang") === "hi") lang = "hi"; } catch {}
+const t = (key, vars = {}) => TEXT[lang][key].replace(/\{(\w)\}/g, (_, v) => vars[v]);
+const EN = new Map();
+document.querySelectorAll("[data-i18n]").forEach(el => EN.set(el, el.innerHTML));
+const STATUSES = ["SUBMITTED", "DOCUMENT_VERIFIED", "LAWYER_ASSIGNED", "IN_COURT", "RESOLVED"];
+const label = status => t("st" + STATUSES.indexOf(status));
+
+async function api(url, options = {}) {
+  let res;
+  try { res = await fetch(url, options); }
+  catch { throw new Error("Could not reach the server. Check your connection and try again."); }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const detail = Array.isArray(body.detail) ? "Please check the form fields and try again." : body.detail;
+    const err = new Error(detail || "Something went wrong (error " + res.status + ").");
+    err.status = res.status;
+    throw err;
+  }
+  return res;
+}
+
+/* tabs */
+function openTab(name) {
+  if (!["apply", "track", "dashboard", "admin", "lawyer"].includes(name)) name = "apply";
+  document.querySelectorAll(".tab").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === name));
+  ["apply", "track", "dashboard", "admin", "lawyer"].forEach(t => show("tab-" + t, t === name));
+  try { history.replaceState(null, "", "#" + name); } catch {}
+}
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => openTab(b.dataset.tab));
+
+/* user session & dashboard */
+let userSession = null;
+try { userSession = JSON.parse(localStorage.getItem("nyaya_user") || "null"); } catch {}
+
+function saveUserSession(obj) {
+  userSession = obj;
+  try {
+    if (obj) localStorage.setItem("nyaya_user", JSON.stringify(obj));
+    else localStorage.removeItem("nyaya_user");
+  } catch {}
+}
+
+function fillApplyFromUser(vehicles = []) {
+  if (!userSession) {
+    $("savedVehChips").innerHTML = "";
+    return;
+  }
+  if (!$("name").value) $("name").value = userSession.name;
+  if (!$("phone").value) $("phone").value = userSession.phone;
+  if ($("vakPhone") && !$("vakPhone").value) $("vakPhone").value = userSession.phone;
+  $("savedVehChips").innerHTML = vehicles.map(v =>
+    `<button type="button" class="badge cursor-pointer hover:bg-blue-100" onclick="$('vehicle_no').value='${esc(v)}'">${esc(v)}</button>`
+  ).join("");
+}
+
+async function loadUserDashboard() {
+  fail("userAuthError");
+  if (!userSession) {
+    show("userAuthBox", true);
+    show("userDashboardPanel", false);
+    show("headerUserBtn", false);
+    fillApplyFromUser([]);
+    return;
+  }
+  show("userAuthBox", false);
+  show("userDashboardPanel", true);
+  show("headerUserBtn", true);
+  $("headerUserBtn").textContent = "👤 " + userSession.name.split(" ")[0];
+  $("headerUserBtn").onclick = () => openTab("dashboard");
+  $("uDispName").textContent = userSession.name;
+  $("uDispPhone").textContent = userSession.phone;
+  fillApplyFromUser([]);
+
+  try {
+    const data = await (await api("/api/user/dashboard", {
+      headers: {"X-User-Phone": userSession.phone, "X-User-Pin": userSession.pin}
+    })).json();
+    fillApplyFromUser(data.saved_vehicles || []);
+    $("uVehSummary").textContent = (data.saved_vehicles && data.saved_vehicles.length)
+      ? `${t("savedVeh")} ${data.saved_vehicles.join(", ")}` : "";
+    $("userCasesList").innerHTML = data.challans.length ? data.challans.map(c => `
+      <div class="border border-slate-200 rounded p-3 flex flex-wrap justify-between items-center gap-3">
+        <div class="space-y-0.5">
+          <div><strong>${esc(c.tracking_code)}</strong> · <span class="font-semibold">${esc(c.vehicle_number)}</span> <span class="text-xs text-slate-500">(${esc(c.challan_number)})</span></div>
+          <div class="text-xs text-slate-600">${t("amount")}: ${inr(c.original_amount)} · ${t("fee")}: ${inr(c.service_fee)} · ${t("current")} <strong>${esc(label(c.status))}</strong></div>
+          ${c.hearing_date ? `<div class="text-xs text-amber-800">${t("hearing")}: <strong>${esc(day(c.hearing_date))}</strong></div>` : ""}
+        </div>
+        <button type="button" class="btn-line text-xs" onclick="openTab('track'); $('code').value='${esc(c.tracking_code)}'; trackCase();">${t("viewCase")}</button>
+      </div>
+    `).join("") : `<p class="text-slate-500">${t("noUserCases")}</p>`;
+  } catch (err) {
+    if (err.status === 401) {
+      saveUserSession(null);
+      loadUserDashboard();
+    }
+    fail("userAuthError", err.message);
+  }
+}
+
+$("userLoginForm").onsubmit = async e => {
+  e.preventDefault();
+  fail("userAuthError");
+  const phone = $("uLoginPhone").value.trim(), pin = $("uLoginPin").value.trim();
+  try {
+    const data = await (await api("/api/auth/login", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({phone, pin})
+    })).json();
+    saveUserSession({...data, pin});
+    $("uLoginPin").value = "";
+    loadUserDashboard();
+  } catch (err) { fail("userAuthError", err.message); }
+};
+
+$("userRegForm").onsubmit = async e => {
+  e.preventDefault();
+  fail("userAuthError");
+  const name = $("uRegName").value.trim(), phone = $("uRegPhone").value.trim(), pin = $("uRegPin").value.trim();
+  try {
+    const data = await (await api("/api/auth/register", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({name, phone, pin})
+    })).json();
+    saveUserSession({...data, pin});
+    $("userRegForm").reset();
+    loadUserDashboard();
+  } catch (err) { fail("userAuthError", err.message); }
+};
+
+$("uLogoutBtn").onclick = () => {
+  saveUserSession(null);
+  $("name").value = ""; $("phone").value = "";
+  loadUserDashboard();
+};
+$("uRefreshBtn").onclick = loadUserDashboard;
+
+/* fee calculator */
+let slabs = [];
+function feeFor(a) { const s = slabs.find(s => s.up_to === null || a <= s.up_to); return s ? s.fee : 0; }
+function updateCalc() {
+  const a = parseFloat($("original_amount").value);
+  const ok = a >= 1 && a <= 200000 && slabs.length;
+  $("calcAmount").textContent = inr(ok ? a : 0);
+  $("calcFee").textContent = inr(ok ? feeFor(a) : 0);
+  $("payable").textContent = ok ? inr(feeFor(a)) : t("enter");
+}
+function renderSlabs() {
+  $("slabs").innerHTML = slabs.map((s, i) => {
+    const text = s.up_to === null ? t("above", {a: inr(slabs[i-1].up_to)})
+      : i === 0 ? t("upto", {a: inr(s.up_to)}) : t("range", {a: inr(slabs[i-1].up_to + 1), b: inr(s.up_to)});
+    return `<tr class="border-t border-slate-200"><td class="px-4 py-2">${text}</td><td class="px-4 py-2 text-right">${inr(s.fee)}</td></tr>`;
+  }).join("");
+}
+async function loadFees() {
+  try {
+    slabs = (await (await api("/api/fees")).json()).slabs;
+    renderSlabs();
+    updateCalc();
+  } catch (e) { fail("applyError", e.message); }
+}
+$("original_amount").oninput = updateCalc;
+
+/* decorative QR */
+(function drawQr() {
+  let out = "";
+  const finder = (x, y) => `<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++) {
+    const corner = (x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16);
+    if (!corner && (x * 7 + y * 13 + x * y * 3) % 5 < 2) out += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+  }
+  $("qr").innerHTML = out + finder(0, 0) + finder(18, 0) + finder(0, 18);
+})();
+
+/* OCR auto-fill */
+const AUTO = {vehicle_no: "vehicle_number", challan_no: "challan_number", original_amount: "original_amount"};
+let ocrRun = 0, ocrState = null;
+function unmark(id) { delete $(id).dataset.auto; show("badge_" + id, false); }
+function clearAuto() { ocrRun++; ocrState = null; Object.keys(AUTO).forEach(unmark); drawOcr(); }
+function drawOcr() {
+  $("ocrNote").textContent = ocrState ? t(ocrState) : "";
+  Object.keys(AUTO).forEach(id => $("badge_" + id).textContent = t($(id).dataset.auto === "demo" ? "sample" : "auto"));
+}
+Object.keys(AUTO).forEach(id => $(id).addEventListener("input", () => unmark(id)));
+$("challan_file").onchange = async () => {
+  Object.keys(AUTO).forEach(id => { if ($(id).dataset.auto) { $(id).value = ""; unmark(id); } });
+  clearAuto(); updateCalc();
+  const file = $("challan_file").files[0], run = ocrRun;
+  if (!file || file.size > 5 * 1024 * 1024) return;
+  ocrState = "reading"; drawOcr();
+  const body = new FormData(); body.append("challan_file", file);
+  try {
+    const data = await (await api("/api/ocr", {method: "POST", body})).json();
+    if (run !== ocrRun) return;
+    let filled = 0;
+    for (const [id, key] of Object.entries(AUTO)) if (data.fields[key] && !$(id).value) {
+      $(id).value = data.fields[key]; $(id).dataset.auto = data.engine; show("badge_" + id); filled++;
+    }
+    ocrState = filled ? "checkAuto" : "noRead";
+  } catch { if (run !== ocrRun) return; ocrState = "noRead"; }
+  drawOcr(); updateCalc();
+};
+
+/* vakalatnama */
+let lastSubmit = null;
+function saveBlob(blob, name) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function getVakalatnama(code, phone, messageId) {
+  $(messageId).textContent = "";
+  try {
+    const res = await api("/api/vakalatnama/" + encodeURIComponent(code), {headers: {"X-Phone": phone.replace(/\D/g, "")}});
+    saveBlob(await res.blob(), "vakalatnama-" + code + ".pdf");
+  } catch (err) { $(messageId).textContent = err.message; }
+}
+$("newVak").onclick = () => getVakalatnama(lastSubmit.code, lastSubmit.phone, "vakMsg");
+
+/* submit */
+$("applyForm").onsubmit = async e => {
+  e.preventDefault();
+  fail("applyError");
+  const form = e.target;
+  if (!form.checkValidity()) { fail("applyError", t("fill")); form.reportValidity(); return; }
+  const file = $("challan_file").files[0];
+  if (file.size > 5 * 1024 * 1024) return fail("applyError", t("big"));
+  $("submitBtn").disabled = true; $("submitBtn").textContent = t("sending");
+  try {
+    const data = await (await api("/api/submit", {method: "POST", body: new FormData(form)})).json();
+    $("newCode").textContent = data.tracking_code;
+    $("newFee").textContent = inr(data.service_fee);
+    lastSubmit = {code: data.tracking_code, phone: $("phone").value};
+    $("vakMsg").textContent = "";
+    form.reset(); clearAuto(); updateCalc(); show("successModal");
+    if (userSession) loadUserDashboard();
+  } catch (err) { fail("applyError", err.message); }
+  finally { $("submitBtn").disabled = false; $("submitBtn").textContent = t("submit"); }
+};
+$("closeSuccess").onclick = () => show("successModal", false);
+$("copyCode").onclick = async () => {
+  try { await navigator.clipboard.writeText($("newCode").textContent); $("copyCode").textContent = t("copied"); }
+  catch { $("copyCode").textContent = t("selectCopy"); }
+};
+$("goTrack").onclick = () => { show("successModal", false); openTab("track"); $("code").value = $("newCode").textContent; trackCase(); };
+
+/* track */
+function stepper(timeline) {
+  return `<ol class="flex flex-col md:flex-row gap-3 md:gap-0">` + timeline.map((step, i) => {
+    const dot = step.state === "done" ? "bg-emerald-700 border-emerald-700 text-white"
+      : step.state === "current" ? "bg-amber-700 border-amber-700 text-white" : "bg-white border-slate-400 text-slate-500";
+    const line = step.state === "done" ? "bg-emerald-700" : "bg-slate-300";
+    return `<li class="flex-1 flex md:flex-col items-center gap-3 md:gap-2 relative md:text-center">
+      ${i < timeline.length - 1 ? `<span class="hidden md:block absolute top-4 left-1/2 w-full h-0.5 ${line}"></span>` : ""}
+      <span class="relative z-10 shrink-0 w-8 h-8 rounded-full border-2 flex items-center justify-center text-sm font-semibold ${dot}">${step.state === "done" ? "✓" : i + 1}</span>
+      <span><span class="block text-sm ${step.state === "pending" ? "text-slate-500" : "font-semibold"}">${esc(label(step.status))}</span>
+      <span class="block text-xs text-slate-500">${esc(when(step.at))}</span></span></li>`;
+  }).join("") + `</ol>`;
+}
+let tracked = null;
+async function trackCase() {
+  const code = $("code").value.trim();
+  fail("trackError"); $("trackResult").innerHTML = ""; tracked = null; updateWhatsApp();
+  if (!code) return;
+  try {
+    const d = await (await api("/api/track/" + encodeURIComponent(code))).json();
+    tracked = d; renderTrack(); updateWhatsApp();
+  } catch (err) { fail("trackError", err.message); }
+}
+function renderTrack() {
+    const d = tracked;
+    if (!d) return;
+    const facts = [[t("applicant"), d.user_name], [t("mobile"), d.phone_number], [t("vehicle"), d.vehicle_number],
+      [t("amount"), inr(d.original_amount)], [t("fee"), inr(d.service_fee)], [t("applied"), when(d.created_at)], [t("advocate"), d.assigned_lawyer || t("unassigned")], [t("hearing"), d.hearing_date ? day(d.hearing_date) : t("notSet")]];
+    $("trackResult").innerHTML = `
+      <div class="card p-5"><div class="flex flex-wrap justify-between gap-2 mb-5">
+        <strong>${esc(d.tracking_code)}</strong><span class="text-sm">${t("current")} <strong>${esc(label(d.status))}</strong></span></div>
+        ${stepper(d.timeline)}</div>
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="card p-5"><h2 class="font-semibold mb-3">${t("details")}</h2><dl class="text-sm space-y-2">
+          ${facts.map(([k, v]) => `<div class="flex justify-between gap-4"><dt class="text-slate-600">${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div>
+        <div class="card p-5"><h2 class="font-semibold mb-3">${t("remarks")}</h2>
+          <p class="text-sm border-l-4 border-amber-700 bg-amber-50 p-3 break-words">${esc(d.remarks || t("noRemarks"))}</p>
+          ${d.receipt_url ? `<a class="btn inline-block mt-4" href="${esc(d.receipt_url)}">${t("receipt")}</a>` : `<p class="hint mt-3">${t("receiptLater")}</p>`}
+          <h3 class="text-sm font-semibold mt-5 mb-2">${t("history")}</h3>
+          <ul class="text-sm space-y-2">${d.history.map(h => `<li class="border-t border-slate-200 pt-2"><strong>${esc(label(STATUSES.find((s, i) => TEXT.en["st" + i] === h.label)))}</strong> <span class="text-xs text-slate-500">${esc(when(h.at))}</span><div class="text-slate-600 break-words">${esc(h.remarks)}</div></li>`).join("")}</ul>
+        </div></div>
+      <div class="card p-5"><label class="label" for="vakPhone">${t("vakPhone")}</label>
+        <div class="flex flex-col sm:flex-row gap-3"><input class="field sm:max-w-xs" id="vakPhone" inputmode="tel" maxlength="16" value="${esc(userSession ? userSession.phone : "")}">
+        <button class="btn" id="vakGet" type="button">${t("vak")}</button></div><div class="hint" id="vakTrackMsg" role="alert"></div></div>`;
+    $("vakGet").onclick = () => getVakalatnama(d.tracking_code, $("vakPhone").value, "vakTrackMsg");
+}
+$("trackForm").onsubmit = e => { e.preventDefault(); trackCase(); };
+
+/* staff views */
+let adminPin = "", records = [], lawyer = null, cases = [], advocates = [], fileUrl = null;
+const day = s => new Date(s + "T00:00:00").toLocaleDateString("en-IN", {dateStyle: "medium"});
+const today = () => new Date().toLocaleDateString("en-CA", {timeZone: "Asia/Kolkata"});
+const ROLE = {
+  admin: {body: "rows", cal: "calA", error: "adminError", base: "/api/admin/challans/", list: () => records, headers: () => ({"X-Admin-Pin": adminPin})},
+  lawyer: {body: "lrows", cal: "calL", error: "lawError", base: "/api/lawyer/challans/", list: () => cases, headers: () => ({"X-Lawyer-Id": lawyer.id, "X-Lawyer-Pin": lawyer.pin})}
+};
+const tx = key => `<span data-t="${key}">${t(key)}</span>`;
+function rowHtml(r, role) {
+  const names = [...new Set([...advocates.map(a => a.name), r.assigned_lawyer].filter(Boolean))];
+  const who = role === "admin"
+    ? `<select class="field" data-f="assigned_lawyer" aria-label="Advocate"><option value="">-</option>${names.map(n => `<option ${n === r.assigned_lawyer ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>`
+    : `<div>${esc(r.assigned_lawyer)}</div>`;
+  const options = STATUSES.map(s => `<option value="${s}" ${s === r.status ? "selected" : ""} ${role === "lawyer" && STATUSES.indexOf(s) < 2 && s !== r.status ? "disabled" : ""}>${label(s)}</option>`).join("");
+  return `<tr class="border-t border-slate-200 align-top" data-id="${r.id}">
+    <td class="p-3 whitespace-nowrap"><strong>${esc(r.tracking_code)}</strong><div class="text-xs text-slate-500">${esc(when(r.created_at))}</div></td>
+    <td class="p-3">${esc(r.user_name)}<div><a class="underline text-xs" href="tel:+91${esc(r.phone_number)}">${esc(r.phone_number)}</a></div></td>
+    <td class="p-3 whitespace-nowrap">${esc(r.vehicle_number)}<div class="text-xs text-slate-500">${esc(r.challan_number)}</div><div>${inr(r.original_amount)}</div>
+      ${r.utr_number ? `<div class="text-xs text-slate-500">${tx("feeShort")} ${inr(r.service_fee)} · UTR ${esc(r.utr_number)}</div>` : ""}</td>
+    <td class="p-3 whitespace-nowrap"><button class="underline" data-act="view">${tx("view")} ${esc(r.file_type.toUpperCase())}</button></td>
+    <td class="p-3 space-y-2">${who}<input class="field" type="date" data-f="hearing_date" aria-label="Hearing date" value="${esc(r.hearing_date)}"></td>
+    <td class="p-3"><select class="field !min-w-[10rem]" data-f="status" aria-label="Status">${options}</select></td>
+    <td class="p-3"><textarea class="field" rows="3" maxlength="500" data-f="remarks" aria-label="Remarks">${esc(r.remarks)}</textarea></td>
+    <td class="p-3 space-y-2 w-44"><button class="btn w-full" data-act="save">${tx("save")}</button>
+      <a class="btn-line block text-center" data-wa href="${esc(r.whatsapp_link)}" target="_blank" rel="noopener">${tx("notify")}</a>
+      <details class="text-xs"><summary class="cursor-pointer">${tx("log")} (${r.notifications.length})</summary>
+        ${r.notifications.map(n => `<div class="border-t border-slate-200 py-1">${esc(when(n.at))} <a class="underline" href="${esc(n.link)}" target="_blank" rel="noopener">wa.me</a><div class="whitespace-pre-line text-slate-600">${esc(n.message)}</div></div>`).join("")}</details></td></tr>`;
+}
+function renderCalendar(role) {
+  const cfg = ROLE[role], open = cfg.list().filter(r => r.hearing_date && r.status !== "RESOLVED");
+  const next = open.filter(r => r.hearing_date >= today()).sort((a, b) => a.hearing_date.localeCompare(b.hearing_date));
+  const late = open.length - next.length;
+  $(cfg.cal).innerHTML = (late ? `<div class="px-4 py-2 bg-amber-50 text-amber-900">${late} ${t("overdue")}</div>` : "") + (next.map(r =>
+    `<div class="flex flex-wrap gap-x-5 px-4 py-2 border-t border-slate-100"><strong class="w-28">${esc(day(r.hearing_date))}</strong><span>${esc(r.tracking_code)}</span><span>${esc(r.vehicle_number)}</span><span>${esc(r.assigned_lawyer || t("unassigned"))}</span></div>`
+  ).join("") || `<div class="px-4 py-3 text-slate-500">${t("noDates")}</div>`);
+}
+function renderTable(role, list) {
+  $(ROLE[role].body).innerHTML = list.map(r => rowHtml(r, role)).join("") || `<tr><td colspan="8" class="p-6 text-center text-slate-500">${tx("none")}</td></tr>`;
+  renderCalendar(role);
+}
+function renderRows() {
+  const q = $("search").value.trim().toLowerCase();
+  const list = records.filter(r => !q || [r.tracking_code, r.user_name, r.phone_number, r.vehicle_number, r.challan_number, r.utr_number, r.assigned_lawyer].join(" ").toLowerCase().includes(q));
+  $("count").textContent = list.length + " " + t(list.length === 1 ? "record" : "records");
+  renderTable("admin", list);
+}
+async function loadAdvocates() { advocates = await (await api("/api/lawyers")).json(); }
+function lockAdmin() { adminPin = ""; records = []; $("rows").innerHTML = $("calA").innerHTML = ""; $("pin").value = ""; show("adminPanel", false); show("pinForm"); }
+async function loadAdmin() {
+  fail("adminError");
+  try {
+    records = await (await api("/api/admin/challans", {headers: ROLE.admin.headers()})).json();
+    await loadAdvocates(); show("pinForm", false); show("adminPanel"); renderRows();
+  } catch (err) { if (err.status === 401 || err.status === 429) lockAdmin(); fail("adminError", err.message); }
+}
+function lockLawyer() { lawyer = null; cases = []; $("lrows").innerHTML = $("calL").innerHTML = $("lawWho").textContent = ""; $("lawPin").value = ""; show("lawPanel", false); show("lawForm"); }
+async function loadCases() {
+  fail("lawError");
+  try {
+    cases = await (await api("/api/lawyer/challans", {headers: ROLE.lawyer.headers()})).json();
+    $("lawWho").textContent = lawyer.name + " (" + lawyer.id + ")"; show("lawForm", false); show("lawPanel"); renderTable("lawyer", cases);
+  } catch (err) { if (err.status === 401 || err.status === 429) lockLawyer(); fail("lawError", err.message); }
+}
+$("pinForm").onsubmit = e => { e.preventDefault(); adminPin = $("pin").value; loadAdmin(); };
+$("refresh").onclick = loadAdmin;
+$("lock").onclick = () => { lockAdmin(); fail("adminError"); };
+$("search").oninput = renderRows;
+$("lawForm").onsubmit = async e => {
+  e.preventDefault(); fail("lawError");
+  const pin = $("lawPin").value;
+  try {
+    const res = await api("/api/lawyer/login", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({lawyer_id: $("lawId").value, pin})});
+    lawyer = {...await res.json(), pin}; loadCases();
+  } catch (err) { fail("lawError", err.message); }
+};
+$("lawRefresh").onclick = loadCases;
+$("lawLock").onclick = () => { lockLawyer(); fail("lawError"); };
+Object.keys(ROLE).forEach(role => $(ROLE[role].body).onclick = async e => {
+  const button = e.target.closest("button[data-act]");
+  if (!button) return;
+  const cfg = ROLE[role], row = button.closest("tr"), record = cfg.list().find(r => r.id === Number(row.dataset.id));
+  fail(cfg.error); button.disabled = true;
+  try {
+    if (button.dataset.act === "save") {
+      const changes = {};
+      row.querySelectorAll("[data-f]").forEach(el => { if (el.value !== record[el.dataset.f]) changes[el.dataset.f] = el.value; });
+      const res = await api(cfg.base + record.id, {method: "PATCH", headers: {...cfg.headers(), "Content-Type": "application/json"}, body: JSON.stringify(changes)});
+      Object.assign(record, await res.json());
+      const holder = document.createElement("tbody"); holder.innerHTML = rowHtml(record, role);
+      const fresh = holder.firstElementChild; row.replaceWith(fresh); renderCalendar(role);
+      const done = fresh.querySelector('[data-act="save"]'); done.innerHTML = tx("saved"); setTimeout(() => done.innerHTML = tx("save"), 1500);
+    } else {
+      const blob = await (await api(record.file_url, {headers: cfg.headers()})).blob();
+      fileUrl = URL.createObjectURL(blob);
+      $("fileTitle").textContent = record.tracking_code + " challan copy";
+      $("fileDownload").href = fileUrl; $("fileDownload").download = record.tracking_code + "." + record.file_type;
+      $("fileBody").innerHTML = record.file_type === "pdf"
+        ? `<iframe class="w-full h-full" src="${fileUrl}" title="Challan PDF"></iframe>`
+        : `<img class="max-w-full mx-auto" src="${fileUrl}" alt="Uploaded challan">`;
+      show("fileModal");
+    }
+  } catch (err) { fail(cfg.error, err.message); }
+  finally { button.disabled = false; }
+});
+$("closeFile").onclick = () => { show("fileModal", false); $("fileBody").innerHTML = ""; URL.revokeObjectURL(fileUrl); };
+
+function updateWhatsApp() {
+  const message = t("wa") + (tracked ? t("waCode") + tracked.tracking_code : "");
+  const url = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message);
+  $("waLink").href = url; $("waFloat").href = url;
+}
+$("waLink").textContent = "WhatsApp: +91 78718 73987";
+
+/* language */
+function applyLanguage(next) {
+  lang = next; $("lang").value = next; document.documentElement.lang = next + "-IN";
+  try { localStorage.setItem("lang", next); } catch {}
+  EN.forEach((english, el) => el.innerHTML = next === "hi" ? HI[el.dataset.i18n] : english);
+  [["search", "search"], ["challan_no", "asPrinted"], ["utr_number", "utrPh"], ["chatInput", "ask"]].forEach(([id, key]) => $(id).placeholder = t(key));
+  if ($("submitBtn").disabled) $("submitBtn").textContent = t("sending");
+  fail("applyError"); updateCalc(); if (slabs.length) renderSlabs();
+  renderTrack(); updateWhatsApp();
+  if (userSession) loadUserDashboard();
+  document.querySelectorAll('[data-f="status"] option').forEach(o => o.textContent = label(o.value));
+  document.querySelectorAll("[data-t]").forEach(el => el.textContent = t(el.dataset.t));
+  if (adminPin && records.length) { renderCalendar("admin"); $("count").textContent = $("count").textContent.replace(/\D+$/, " " + t("records")); }
+  if (lawyer) renderCalendar("lawyer");
+  drawOcr();
+}
+$("lang").onchange = e => applyLanguage(e.target.value);
+
+/* help assistant */
+function toggleChat(open) { show("chat", open); $("chatToggle").setAttribute("aria-expanded", open); if (open) $("chatInput").focus(); }
+$("chatToggle").onclick = () => toggleChat($("chat").classList.contains("hidden"));
+$("chatClose").onclick = () => toggleChat(false);
+function addMessage(text, who) {
+  const el = document.createElement("div");
+  el.className = "msg " + who; el.textContent = text;
+  $("chatLog").appendChild(el); $("chatLog").scrollTop = $("chatLog").scrollHeight;
+  return el;
+}
+$("chatForm").onsubmit = async e => {
+  e.preventDefault();
+  const message = $("chatInput").value.trim();
+  if (!message) return;
+  addMessage(message, "me"); $("chatInput").value = "";
+  const reply = addMessage(t("typing"), "bot");
+  try {
+    const res = await api("/api/chat", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({message, lang})});
+    reply.textContent = (await res.json()).reply;
+  } catch { reply.textContent = t("chatFail"); }
+  $("chatLog").scrollTop = $("chatLog").scrollHeight;
+};
+
+openTab(location.hash.slice(1));
+applyLanguage(lang);
+loadUserDashboard();
+loadFees();
+loadAdvocates().then(() => $("lawId").innerHTML = advocates.map(a => `<option value="${esc(a.id)}">${esc(a.name)} (${esc(a.id)})</option>`).join("")).catch(e => fail("lawError", e.message));
+</script>
+</body>
+</html>
