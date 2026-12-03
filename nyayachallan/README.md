@@ -1,23 +1,32 @@
-# NyayaChallan (B.Tech Major Project)
+# ⚖️ NyayaChallan — Indian LegalTech & Traffic Challan Settlement Platform
 
-Traffic e-Challan settlement, Lok Adalat assistance, and advocate case management platform.
+**NyayaChallan** is a comprehensive LegalTech and Traffic Challan Settlement web application built as a B.Tech Computer Science final-year major project. It streamlines the lifecycle of traffic violation management—from automated OCR challan parsing and digital dispute resolution to automated Vakalatnama generation and secure digital payments.
 
-## Quick Start
+---
 
-1. Extract this ZIP folder.
-2. Open a terminal inside the `nyayachallan` folder.
-3. Install dependencies:
+## 🚀 Key Features
+
+* **🚗 Smart Challan Dashboard:** Centralized management portal for viewing, tracking, and settling pending traffic fines.
+* **🔍 Automated OCR Parsing:** Extracts challan details, vehicle numbers, and violation codes directly from uploaded challan documents.
+* **⚖️ Legal Dispute & Settlement:** Interactive legal desk allowing citizens to contest unfair challans or opt for quick settlements.
+* **📄 Automated Vakalatnama Generator:** Dynamically generates standardized legal representation documents (Vakalatnama) in PDF format using ReportLab.
+* **💬 Instant Legal Assistant / Support:** Integrated support channels with configured emergency contact workflows (`917871873987`).
+
+---
+
+## 🛠️ Tech Stack
+
+* **Backend:** Python, FastAPI, SQLAlchemy
+* **Database:** SQLite (Local storage)
+* **Frontend:** Tailwind CSS, Vanilla JavaScript
+* **Document Generation:** ReportLab (Python PDF library)
+* **OCR & Utilities:** Python image processing & regex-based text extraction
+
+---
+
+## ⚙️ Installation & Local Setup
+
+1. **Clone the repository:**
    ```bash
-   pip install -r requirements.txt
-   ```
-4. Start the server:
-   ```bash
-   uvicorn main:app --reload
-   ```
-5. Open `http://127.0.0.1:8000` in your browser.
-
-## Demo Credentials
-- **Admin PIN:** `1234`
-- **Advocate 1:** `DEMO-ADV-01` | PIN: `2468`
-- **Advocate 2:** `DEMO-ADV-02` | PIN: `1357`
-- **User Dashboard:** Register with any 10-digit Indian mobile number + 4-digit PIN.
+   git clone [https://github.com/rishabhch1/NyayaChallan.git](https://github.com/rishabhch1/NyayaChallan.git)
+   cd NyayaChallan
