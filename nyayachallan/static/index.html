@@ -9,9 +9,9 @@
   console.warn = (...a) => { if (typeof a[0] === "string" && a[0].includes("cdn.tailwindcss.com")) return; _w.apply(console, a); };
 </script>
 <script>
-        // Route Guard: Agar token nahi hai toh login page par bhej do
         document.addEventListener("DOMContentLoaded", function () {
             const userToken = localStorage.getItem("nyaya_token");
+            // Agar token nahi hai, aur user already login page par nahi hai toh login par bhej do
             if (!userToken && !window.location.pathname.includes("login.html")) {
                 window.location.href = "/login.html"; 
             }
