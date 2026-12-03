@@ -108,7 +108,15 @@
 
             <div id="apply-alert" class="alert"></div>
 
-            <div class="two-col" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
+            <!-- Login Lock Card (Shown if user is NOT logged in) -->
+            <div id="apply-login-lock" class="card" style="text-align: center; padding: 40px; display: none;">
+                <h3 style="margin-top: 0; color: #0F172A; font-size: 18px;">Authentication Required</h3>
+                <p style="color: #475569; font-size: 14px; margin-bottom: 20px;">You must sign in or create an account before filling out challan settlement details and uploading documents.</p>
+                <button onclick="openAuthModal()" class="btn-primary">Login / Sign Up to Apply</button>
+            </div>
+
+            <!-- Actual Application Form (Shown ONLY if user IS logged in) -->
+            <div id="apply-form-container" class="two-col" style="display: none; grid-template-columns: 2fr 1fr; gap: 24px; align-items: start;">
                 <div class="card">
                     <h3 style="margin-top: 0; font-size: 16px; margin-bottom: 16px;">1. Applicant and challan details</h3>
                     <form id="submit-form">
@@ -309,6 +317,7 @@
         }
 
         function closeAuthModal() {
+            document.getElementById('auth-modal').classList.add('open'); // keeps modal if needed, or remove class:
             document.getElementById('auth-modal').classList.remove('open');
             document.getElementById('main-container').classList.remove('blurred');
         }
@@ -383,10 +392,22 @@
 
         function checkHeaderAuth() {
             const name = localStorage.getItem('nyaya_name');
-            if (name) {
+            const token = localStorage.getItem('nyaya_token');
+            if (name && token) {
                 document.getElementById('logged-out-controls').style.display = 'none';
                 document.getElementById('logged-in-controls').style.display = 'flex';
                 document.getElementById('header-user-name').innerText = name;
+                
+                // Unlock apply form
+                document.getElementById('apply-form-container').style.display = 'grid';
+                document.getElementById('apply-login-lock').style.display = 'none';
+            } else {
+                document.getElementById('logged-out-controls').style.display = 'flex';
+                document.getElementById('logged-in-controls').style.display = 'none';
+                
+                // Lock apply form
+                document.getElementById('apply-form-container').style.display = 'none';
+                document.getElementById('apply-login-lock').style.display = 'block';
             }
         }
         function logoutUser() { localStorage.clear(); location.reload(); }
