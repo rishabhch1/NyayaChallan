@@ -913,3 +913,33 @@ def vakalatnama(tracking_code: str, request: Request, x_phone: str = Header(defa
                  "The mobile number does not match this case.")
     return Response(build_vakalatnama(c), media_type="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="vakalatnama-{c.tracking_code}.pdf"', "Cache-Control": "no-store"})
+from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+
+# Request body for login
+class LoginSchema(BaseModel):
+  email: str
+  password: str
+
+
+@post("/api/login")
+async def login_user(data: LoginSchema):
+  # Yahan aap apna database check lagayenge (SQLAlchemy se)
+  # Filhal demo ke liye basic check rakh rahe hain:
+  if data.email == "admin@nyaya.com" and data.password == "password123":
+    return {
+        "success": True,
+        "token": "mock_secure_token_12345",
+        "message": "Login successful",
+    }
+  raise HTTPException(status_code=400, detail="Invalid email or password")
+
+
+# Protected Route Example
+@app.get("/api/protected-data")
+async def get_protected_data(token: str):
+  if token != "mock_secure_token_12345":
+    raise HTTPException(status_code=401, detail="Unauthorized access")
+  return {"message": "Here is your secure challan data"}

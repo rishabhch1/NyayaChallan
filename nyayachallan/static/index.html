@@ -8,6 +8,15 @@
   const _w = console.warn;
   console.warn = (...a) => { if (typeof a[0] === "string" && a[0].includes("cdn.tailwindcss.com")) return; _w.apply(console, a); };
 </script>
+<script>
+        // Route Guard: Agar token nahi hai toh login page par bhej do
+        document.addEventListener("DOMContentLoaded", function () {
+            const userToken = localStorage.getItem("nyaya_token");
+            if (!userToken && !window.location.pathname.includes("login.html")) {
+                window.location.href = "/login.html"; 
+            }
+        });
+    </script>
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
